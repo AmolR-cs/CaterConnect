@@ -1,0 +1,111 @@
+@import 'tailwindcss';
+
+/*
+ * CaterConnect design tokens — mirrors DESIGN_SYSTEM.md v1.0.
+ * Tailwind v4 @theme: these variables generate the utility classes (bg-primary, text-ink, ...).
+ * Change tokens here and in DESIGN_SYSTEM.md together, with product-owner approval.
+ */
+@theme {
+  /* Brand palette */
+  --color-primary: #2457a7;
+  --color-primary-hover: #1c4485;
+  --color-primary-50: #eef3fb;
+  --color-primary-100: #d9e4f5;
+  --color-primary-600: #1c4485;
+
+  --color-secondary: #14a38b;
+  --color-secondary-50: #e7f6f2;
+  --color-secondary-600: #0e8570;
+
+  --color-accent: #f4a340;
+  --color-accent-50: #fdf3e4;
+  --color-accent-600: #d07f1f;
+
+  /* Neutrals */
+  --color-canvas: #f7f9fc;
+  --color-surface: #ffffff;
+  --color-ink: #17243a;
+  --color-ink-muted: #5b6678;
+  --color-line: #dce3ed;
+  --color-line-strong: #b9c4d4;
+
+  /* Semantic + status */
+  --color-success: #14a38b;
+  --color-success-50: #e7f6f2;
+  --color-warning: #f4a340;
+  --color-warning-50: #fdf3e4;
+  --color-danger: #c2452d;
+  --color-danger-50: #fbedea;
+  --color-info: #2457a7;
+  --color-info-50: #eef3fb;
+
+  /* Typography */
+  --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Radii */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Elevation — warm-gray tinted, never black */
+  --shadow-soft: 0 1px 2px rgb(23 36 58 / 0.06);
+  --shadow-card: 0 2px 8px rgb(23 36 58 / 0.08), 0 1px 2px rgb(23 36 58 / 0.04);
+  --shadow-pop: 0 8px 24px rgb(23 36 58 / 0.12);
+
+  /* Motion */
+  --ease-brand: cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  /* Visible keyboard focus everywhere (DESIGN_SYSTEM §8) */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--color-primary-100);
+  }
+
+  /* Reduced-motion: collapse animation/transition durations (DESIGN_SYSTEM §5) */
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .container-app {
+    @apply mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8;
+  }
+
+  .heading-display {
+    @apply font-display font-semibold text-ink;
+    letter-spacing: -0.01em;
+  }
+
+  .eyebrow {
+    @apply text-xs font-semibold uppercase text-primary;
+    letter-spacing: 0.08em;
+  }
+}

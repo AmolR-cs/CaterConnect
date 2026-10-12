@@ -1,0 +1,198 @@
+import type { CatererProfileInput, CatererQuery, ModerationStatus } from '@caterconnect/shared';
+import { DISCOVERY_CONSTRAINTS } from '@caterconnect/shared';
+
+import {
+  countApprovedCaterers,
+  findApprovedCatererById,
+  findApprovedCaterers,
+  findAttributesForCaterers,
+  findCatererProfileByUserId,
+  updateCatererProfileWithAttributes,
+  type CatererAttributes,
+  type CatererProfileRow,
+} from '../repositories/caterers.js';
+import { notFoundError } from '../middleware/errors.js';
+import { withTransaction } from '../db/pool.js';
+
+export interface PackageSummary {
+  name: string;
+  pricePerPlate?: number;
+  highlights?: string[];
+}
+
+export interface PublicCaterer {
+  id: number;
+  businessName: string;
+  tagline: string | null;
+  baseCity: string;
+  serviceAreas: string[];
+  cuisines: string[];
+  eventTypes: string[];
+  mealTypes: string[];
+  capacityMin: number;
+  capacityMax: number;
+  priceMinPp: number | null;
+  priceMaxPp: number | null;
+  advanceNoticeDays: number | null;
+  imagePath: string | null;
+}
+
+export interface PublicCatererDetail extends PublicCaterer {
+  intro: string | null;
+  packages: PackageSummary[];
+}
+
+export interface OwnCatererProfile extends PublicCatererDetail {
+  moderationStatus: ModerationStatus;
+  profileCompletion: number;
+}
+
+export interface CatererListResult {
+  items: PublicCaterer[];
+  total: number;
+  page: number;
+  pageSize: number;
+  pageCount: number;
+}
+
+function parsePackages(raw: unknown): PackageSummary[] {
+  if (!raw) return [];
+  // mysql2 returns JSON columns already parsed; older rows may still be strings.
+  let parsed: unknown = raw;
+  if (typeof raw === 'string') {
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      return [];
+    }
+  }
+  return Array.isArray(parsed) ? (parsed as PackageSummary[]) : [];
+}
+
+/** True only when at least one package is listed (an empty array counts as missing). */
+export function hasPackages(raw: unknown): boolean {
+  return parsePackages(raw).length > 0;
+}
+
+function toPublicCaterer(row: CatererProfileRow, attributes: CatererAttributes): PublicCaterer {
+  return {
+    id: row.user_id,
+    businessName: row.business_name,
+    tagline: row.tagline,
+    baseCity: row.base_city,
+    serviceAreas: attributes.serviceAreas,
+    cuisines: attributes.cuisines,
+    eventTypes: attributes.eventTypes,
+    mealTypes: attributes.mealTypes,
+    capacityMin: row.capacity_min,
+    capacityMax: row.capacity_max,
+    priceMinPp: row.price_min_pp,
+    priceMaxPp: row.price_max_pp,
+    advanceNoticeDays: row.advance_notice_days,
+    imagePath: row.image_path,
+  };
+}
+
+function toDetail(row: CatererProfileRow, attributes: CatererAttributes): PublicCatererDetail {
+  return {
+    ...toPublicCaterer(row, attributes),
+    intro: row.intro,
+    packages: parsePackages(row.packages),
+  };
+}
+
+/**
+ * Fraction of profile elements present, matching the recommendation engine's
+ * completeness factor inputs (ARCHITECTURE.md §6.3). 0–100, rounded.
+ */
+export function profileCompletion(row: CatererProfileRow, attributes: CatererAttributes): number {
+  const checks = [
+    Boolean(row.tagline),
+    Boolean(row.intro),
+    Boolean(row.image_path),
+    row.price_min_pp != null && row.price_max_pp != null,
+    hasPackages(row.packages),
+    attributes.serviceAreas.length >= 2,
+    row.advance_notice_days != null,
+  ];
+  const present = checks.filter(Boolean).length;
+  return Math.round((present / checks.length) * 100);
+}
+
+export async function listCaterers(query: CatererQuery): Promise<CatererListResult> {
+  const page = query.page ?? 1;
+  const pageSize = query.pageSize ?? DISCOVERY_CONSTRAINTS.defaultPageSize;
+
+  const filters = {
+    city: query.city,
+    cuisine: query.cuisine,
+    eventType: query.eventType,
+    q: query.q && query.q !== '' ? query.q : undefined,
+  };
+
+  const [rows, total] = await Promise.all([
+    findApprovedCaterers({ ...filters, limit: pageSize, offset: (page - 1) * pageSize }),
+    countApprovedCaterers(filters),
+  ]);
+
+  const attributes = await findAttributesForCaterers(rows.map((row) => row.user_id));
+
+  return {
+    items: rows.map((row) => toPublicCaterer(row, attributes.get(row.user_id)!)),
+    total,
+    page,
+    pageSize,
+    pageCount: Math.max(1, Math.ceil(total / pageSize)),
+  };
+}
+
+export async function getCaterer(id: number): Promise<PublicCatererDetail> {
+  const row = await findApprovedCatererById(id);
+  if (!row) {
+    throw notFoundError('This caterer profile is not available.');
+  }
+  const attributes = await findAttributesForCaterers([id]);
+  return toDetail(row, attributes.get(id)!);
+}
+
+export async function getOwnProfile(userId: number): Promise<OwnCatererProfile> {
+  const row = await findCatererProfileByUserId(userId);
+  if (!row) {
+    throw notFoundError('Caterer profile not found.');
+  }
+  const attributes = await findAttributesForCaterers([userId]);
+  return {
+    ...toDetail(row, attributes.get(userId)!),
+    moderationStatus: row.moderation_status,
+    profileCompletion: profileCompletion(row, attributes.get(userId)!),
+  };
+}
+
+export async function updateOwnProfile(userId: number, input: CatererProfileInput): Promise<OwnCatererProfile> {
+  await withTransaction(async (connection) => {
+    await updateCatererProfileWithAttributes(
+      userId,
+      {
+        businessName: input.businessName,
+        tagline: input.tagline ?? null,
+        intro: input.intro ?? null,
+        baseCity: input.baseCity,
+        capacityMin: input.capacityMin,
+        capacityMax: input.capacityMax,
+        priceMinPp: input.priceMinPp ?? null,
+        priceMaxPp: input.priceMaxPp ?? null,
+        advanceNoticeDays: input.advanceNoticeDays ?? null,
+        packages: input.packages ?? null,
+      },
+      {
+        serviceAreas: [...new Set(input.serviceAreas)],
+        cuisines: [...new Set(input.cuisines)],
+        eventTypes: [...new Set(input.eventTypes)],
+        mealTypes: [...new Set(input.mealTypes)],
+      } satisfies CatererAttributes,
+      connection
+    );
+  });
+
+  return getOwnProfile(userId);
+}

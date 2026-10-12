@@ -1,0 +1,186 @@
+import { FileCheck, Info, Loader2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+
+import { Button } from '../../components/ui/Button';
+import { StatusBadge } from '../../components/ui/StatusBadge';
+import { ApiError } from '../../lib/api';
+import { fetchAgreements, type AgreementDto } from '../../lib/workflow';
+import { CancelAgreementModal } from './CancelAgreementModal';
+
+function formatDisplayDate(dateStr: string): string {
+  const date = new Date(dateStr);
+  if (Number.isNaN(date.getTime())) return dateStr;
+  return date.toLocaleDateString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+export function AgreementsPage() {
+  const [agreements, setAgreements] = useState<AgreementDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [selectedForCancel, setSelectedForCancel] = useState<number | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError(null);
+
+    fetchAgreements(controller.signal)
+      .then((data) => {
+        setAgreements(data);
+      })
+      .catch((err: unknown) => {
+        if (err instanceof ApiError) {
+          setError(err.message);
+        } else {
+          setError('Failed to load agreements.');
+        }
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [reloadKey]);
+
+  return (
+    <div className="container-app py-10 sm:py-12">
+      <header className="max-w-2xl">
+        <p className="eyebrow">Agreements & Commitments</p>
+        <h1 className="heading-display mt-2 text-3xl sm:text-4xl">
+          Confirmed Agreements
+        </h1>
+        <p className="mt-2 text-ink-muted">
+          Track agreed catering arrangements created when quotation terms are formally accepted.
+        </p>
+      </header>
+
+      <div className="mt-6 rounded-[var(--radius-sm)] border border-line bg-canvas/70 p-4 text-xs text-ink-muted flex items-center gap-2.5">
+        <Info size={16} className="text-primary shrink-0" />
+        <span>
+          CaterConnect agreements record application-level commitment to quoted terms. They do not constitute formal legal contracts.
+        </span>
+      </div>
+
+      <div className="mt-8">
+        {loading ? (
+          <div className="flex flex-col items-center justify-center py-16 gap-3 text-ink-muted">
+            <Loader2 className="animate-spin text-primary" size={28} />
+            <p className="text-sm">Loading agreements…</p>
+          </div>
+        ) : error ? (
+          <div className="rounded-[var(--radius-lg)] border border-line bg-surface p-8 text-center">
+            <p className="text-sm text-danger">{error}</p>
+            <button
+              type="button"
+              onClick={() => setReloadKey((k) => k + 1)}
+              className="mt-4 rounded-[var(--radius-sm)] bg-primary px-4 py-2 text-xs font-semibold text-white"
+            >
+              Retry
+            </button>
+          </div>
+        ) : agreements.length === 0 ? (
+          <div className="rounded-[var(--radius-lg)] border border-line bg-surface p-12 text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-50 text-primary mb-4">
+              <FileCheck size={28} strokeWidth={1.75} />
+            </div>
+            <h2 className="font-display text-xl font-semibold text-ink">
+              No Agreements Yet
+            </h2>
+            <p className="mt-2 text-sm text-ink-muted max-w-md mx-auto">
+              When a customer formally accepts a caterer's quotation, an agreement record is generated here.
+            </p>
+            <div className="mt-6">
+              <Link
+                to="/enquiries"
+                className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-sm)] bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover"
+              >
+                View Active Enquiries
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {agreements.map((agreement) => (
+              <article
+                key={agreement.id}
+                className={`rounded-[var(--radius-md)] border p-5 shadow-card transition-shadow ${
+                  agreement.status === 'ACCEPTED'
+                    ? 'border-secondary-100 bg-surface'
+                    : 'border-line bg-canvas/40'
+                }`}
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                        Agreement #{agreement.id}
+                      </span>
+                      <StatusBadge status={agreement.status} />
+                    </div>
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-display text-2xl font-bold text-primary">
+                        ₹{agreement.finalPrice.toLocaleString('en-IN')}
+                      </span>
+                      <span className="text-xs text-ink-muted">final agreed price</span>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted">
+                      <span>Created: {formatDisplayDate(agreement.createdAt)}</span>
+                      <span>•</span>
+                      <Link
+                        to={`/enquiries/${agreement.enquiryId}`}
+                        className="text-primary font-semibold hover:underline"
+                      >
+                        View Linked Enquiry #{agreement.enquiryId} &rarr;
+                      </Link>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <Link
+                      to={`/enquiries/${agreement.enquiryId}`}
+                      className="inline-flex min-h-10 items-center justify-center rounded-[var(--radius-sm)] border border-line bg-surface px-4 text-xs font-semibold text-ink hover:bg-canvas"
+                    >
+                      Enquiry Details
+                    </Link>
+                    {agreement.status === 'ACCEPTED' && (
+                      <Button
+                        variant="danger"
+                        size="sm"
+                        onClick={() => setSelectedForCancel(agreement.id)}
+                      >
+                        Cancel Agreement
+                      </Button>
+                    )}
+                  </div>
+                </div>
+
+                {agreement.status === 'CANCELLED' && agreement.cancelReason && (
+                  <div className="mt-4 pt-3 border-t border-line/60 text-xs text-danger bg-danger-50/50 p-2.5 rounded-[var(--radius-sm)]">
+                    <strong>Cancellation Reason:</strong> {agreement.cancelReason}
+                  </div>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {selectedForCancel !== null && (
+        <CancelAgreementModal
+          agreementId={selectedForCancel}
+          onClose={() => setSelectedForCancel(null)}
+          onSuccess={() => {
+            setSelectedForCancel(null);
+            setReloadKey((k) => k + 1);
+          }}
+        />
+      )}
+    </div>
+  );
+}

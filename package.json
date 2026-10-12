@@ -1,0 +1,37 @@
+{
+  "name": "caterconnect",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Smart Catering Recommendation and Matching Platform",
+  "workspaces": [
+    "shared",
+    "server",
+    "client"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,magenta \"npm run dev -w @caterconnect/server\" \"npm run dev -w @caterconnect/client\"",
+    "dev:server": "npm run dev -w @caterconnect/server",
+    "dev:client": "npm run dev -w @caterconnect/client",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run typecheck --workspaces --if-present && npm run build -w @caterconnect/client",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "migrate": "npm run migrate -w @caterconnect/server",
+    "seed": "npm run seed -w @caterconnect/server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "eslint": "^9.28.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.33.0"
+  }
+}
