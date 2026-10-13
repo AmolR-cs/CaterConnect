@@ -1,15 +1,21 @@
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 
 import { BrandMark } from './BrandMark';
 import { useAuth } from '../../lib/auth';
+import { stripDemo } from '../../lib/format';
 
 const NAV_LINKS = [
-  { to: '/discover', label: 'Discover Caterers' },
+  { to: '/discover', label: 'Discover' },
   { to: '/#how-it-works', label: 'How It Works' },
-  { to: '/register', label: 'For Caterers' },
 ];
+
+/** Active-link style for nav items */
+const navLinkClass = ({ isActive }: { isActive: boolean }) =>
+  isActive
+    ? 'text-sm font-semibold text-primary'
+    : 'text-sm font-medium text-ink-muted transition-colors hover:text-ink';
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -18,89 +24,114 @@ export function Header() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur-sm">
+    <header
+      className="sticky top-0 z-40 border-b border-[var(--color-line)]"
+      style={{ backgroundColor: 'rgba(32, 33, 36, 0.92)', backdropFilter: 'blur(12px)' }}
+    >
       <div className="container-app flex h-16 items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-2.5" aria-label="CaterConnect home">
+        {/* Logo */}
+        <Link to="/" className="flex items-center gap-2.5 shrink-0" aria-label="CaterConnect home">
           <BrandMark />
-          <span className="font-display text-lg font-semibold tracking-tight">
-            Cater<span className="text-primary">Connect</span>
+          <span
+            className="font-display text-lg font-semibold tracking-tight"
+            style={{ color: 'var(--color-ink)' }}
+          >
+            Cater<span style={{ color: 'var(--color-primary)' }}>Connect</span>
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
+        {/* Desktop nav */}
+        <nav aria-label="Main" className="hidden items-center gap-6 md:flex">
           {NAV_LINKS.map((link) => (
-            <Link
-              key={link.label}
-              to={link.to}
-              className="text-sm font-medium text-ink-muted transition-colors hover:text-primary"
-            >
+            <NavLink key={link.label} to={link.to} className={navLinkClass} end={link.to === '/'}>
               {link.label}
-            </Link>
+            </NavLink>
           ))}
           {user && (
-            <Link
-              to="/dashboard"
-              className="text-sm font-medium text-ink-muted transition-colors hover:text-primary"
-            >
+            <NavLink to="/dashboard" className={navLinkClass}>
               Dashboard
-            </Link>
+            </NavLink>
           )}
           {user?.role === 'CUSTOMER' && (
-            <Link
-              to="/events"
-              className="text-sm font-medium text-ink-muted transition-colors hover:text-primary"
-            >
+            <NavLink to="/events" className={navLinkClass}>
               My Events
-            </Link>
+            </NavLink>
           )}
           {user && (user.role === 'CUSTOMER' || user.role === 'CATERER') && (
             <>
-              <Link
-                to="/enquiries"
-                className="text-sm font-medium text-ink-muted transition-colors hover:text-primary"
-              >
+              <NavLink to="/enquiries" className={navLinkClass}>
                 Enquiries
-              </Link>
-              <Link
-                to="/agreements"
-                className="text-sm font-medium text-ink-muted transition-colors hover:text-primary"
-              >
+              </NavLink>
+              <NavLink to="/agreements" className={navLinkClass}>
                 Agreements
-              </Link>
+              </NavLink>
             </>
           )}
           {user?.role === 'ADMIN' && (
-            <Link
-              to="/admin"
-              className="text-sm font-medium text-ink-muted transition-colors hover:text-primary"
-            >
+            <NavLink to="/admin" className={navLinkClass}>
               Moderation
-            </Link>
+            </NavLink>
           )}
         </nav>
 
+        {/* Desktop auth controls */}
         <div className="hidden items-center gap-3 md:flex">
           {status === 'ready' && user ? (
             <>
-              <span className="max-w-[180px] truncate text-sm font-medium text-ink-muted" title={user.email}>
-                {user.fullName}
+              <span
+                className="max-w-[160px] truncate text-sm font-medium"
+                style={{ color: 'var(--color-ink-muted)' }}
+                title={user.email}
+              >
+                {stripDemo(user.fullName)}
               </span>
               <button
                 type="button"
                 onClick={() => void signOut()}
-                className="inline-flex h-10 items-center rounded-[var(--radius-sm)] border border-line px-4 text-sm font-semibold text-ink transition-colors hover:border-line-strong hover:bg-canvas"
+                className="inline-flex h-9 items-center rounded-[var(--radius-sm)] px-4 text-sm font-medium transition-colors"
+                style={{
+                  border: '1px solid var(--color-line)',
+                  color: 'var(--color-ink-muted)',
+                }}
+                onMouseEnter={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--color-line-strong)';
+                  (e.currentTarget as HTMLButtonElement).style.color = 'var(--color-ink)';
+                }}
+                onMouseLeave={(e) => {
+                  (e.currentTarget as HTMLButtonElement).style.borderColor = 'var(--color-line)';
+                  (e.currentTarget as HTMLButtonElement).style.color = 'var(--color-ink-muted)';
+                }}
               >
                 Sign out
               </button>
             </>
           ) : (
             <>
-              <Link to="/signin" className="text-sm font-semibold text-ink transition-colors hover:text-primary">
+              <Link
+                to="/signin"
+                className="text-sm font-medium transition-colors"
+                style={{ color: 'var(--color-ink-muted)' }}
+                onMouseEnter={(e) =>
+                  ((e.currentTarget as HTMLAnchorElement).style.color = 'var(--color-ink)')
+                }
+                onMouseLeave={(e) =>
+                  ((e.currentTarget as HTMLAnchorElement).style.color = 'var(--color-ink-muted)')
+                }
+              >
                 Sign In
               </Link>
               <Link
                 to="/register"
-                className="inline-flex h-10 items-center rounded-[var(--radius-sm)] bg-primary px-4 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-primary-hover"
+                className="inline-flex h-9 items-center rounded-[var(--radius-sm)] px-4 text-sm font-semibold shadow-soft transition-all"
+                style={{ backgroundColor: 'var(--color-primary)', color: 'var(--color-canvas)' }}
+                onMouseEnter={(e) =>
+                  ((e.currentTarget as HTMLAnchorElement).style.backgroundColor =
+                    'var(--color-primary-hover)')
+                }
+                onMouseLeave={(e) =>
+                  ((e.currentTarget as HTMLAnchorElement).style.backgroundColor =
+                    'var(--color-primary)')
+                }
               >
                 Get Started
               </Link>
@@ -108,9 +139,11 @@ export function Header() {
           )}
         </div>
 
+        {/* Mobile menu toggle */}
         <button
           type="button"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] text-ink md:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] md:hidden"
+          style={{ color: 'var(--color-ink)' }}
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -120,19 +153,33 @@ export function Header() {
         </button>
       </div>
 
+      {/* Mobile menu */}
       {menuOpen && (
         <nav
           id="mobile-menu"
           aria-label="Mobile"
-          className="border-t border-line bg-surface px-4 py-4 md:hidden"
+          className="border-t md:hidden"
+          style={{
+            borderColor: 'var(--color-line)',
+            backgroundColor: 'var(--color-surface)',
+            padding: '0.75rem 1rem 1rem',
+          }}
         >
-          <ul className="flex flex-col gap-1">
+          <ul className="flex flex-col gap-0.5">
             {NAV_LINKS.map((link) => (
               <li key={link.label}>
                 <Link
                   to={link.to}
-                  className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium text-ink hover:bg-primary-50"
+                  className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium transition-colors"
+                  style={{ color: 'var(--color-ink)' }}
                   onClick={closeMenu}
+                  onMouseEnter={(e) =>
+                    ((e.currentTarget as HTMLAnchorElement).style.backgroundColor =
+                      'var(--color-surface-hover)')
+                  }
+                  onMouseLeave={(e) =>
+                    ((e.currentTarget as HTMLAnchorElement).style.backgroundColor = 'transparent')
+                  }
                 >
                   {link.label}
                 </Link>
@@ -142,7 +189,8 @@ export function Header() {
               <li>
                 <Link
                   to="/dashboard"
-                  className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium text-ink hover:bg-primary-50"
+                  className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium"
+                  style={{ color: 'var(--color-ink)' }}
                   onClick={closeMenu}
                 >
                   Dashboard
@@ -153,7 +201,8 @@ export function Header() {
               <li>
                 <Link
                   to="/events"
-                  className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium text-ink hover:bg-primary-50"
+                  className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium"
+                  style={{ color: 'var(--color-ink)' }}
                   onClick={closeMenu}
                 >
                   My Events
@@ -165,7 +214,8 @@ export function Header() {
                 <li>
                   <Link
                     to="/enquiries"
-                    className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium text-ink hover:bg-primary-50"
+                    className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium"
+                    style={{ color: 'var(--color-ink)' }}
                     onClick={closeMenu}
                   >
                     Enquiries
@@ -174,7 +224,8 @@ export function Header() {
                 <li>
                   <Link
                     to="/agreements"
-                    className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium text-ink hover:bg-primary-50"
+                    className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium"
+                    style={{ color: 'var(--color-ink)' }}
                     onClick={closeMenu}
                   >
                     Agreements
@@ -186,7 +237,8 @@ export function Header() {
               <li>
                 <Link
                   to="/admin"
-                  className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium text-ink hover:bg-primary-50"
+                  className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium"
+                  style={{ color: 'var(--color-ink)' }}
                   onClick={closeMenu}
                 >
                   Moderation
@@ -195,17 +247,29 @@ export function Header() {
             )}
           </ul>
 
-          <div className="mt-3 border-t border-line pt-3">
+          <div
+            className="mt-3 border-t pt-3"
+            style={{ borderColor: 'var(--color-line)' }}
+          >
             {status === 'ready' && user ? (
               <div className="flex flex-col gap-2">
-                <span className="truncate px-3 text-sm font-medium text-ink-muted">{user.fullName}</span>
+                <span
+                  className="truncate px-3 text-sm font-medium"
+                  style={{ color: 'var(--color-ink-muted)' }}
+                >
+                  {stripDemo(user.fullName)}
+                </span>
                 <button
                   type="button"
                   onClick={() => {
                     closeMenu();
                     void signOut();
                   }}
-                  className="flex min-h-11 items-center rounded-[var(--radius-sm)] border border-line px-3 text-base font-semibold text-ink hover:bg-canvas"
+                  className="flex min-h-11 items-center rounded-[var(--radius-sm)] border px-3 text-base font-semibold transition-colors"
+                  style={{
+                    borderColor: 'var(--color-line)',
+                    color: 'var(--color-ink)',
+                  }}
                 >
                   Sign out
                 </button>
@@ -214,14 +278,19 @@ export function Header() {
               <div className="flex flex-col gap-2">
                 <Link
                   to="/signin"
-                  className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-semibold text-ink hover:bg-primary-50"
+                  className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-semibold"
+                  style={{ color: 'var(--color-ink)' }}
                   onClick={closeMenu}
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
-                  className="flex min-h-11 items-center justify-center rounded-[var(--radius-sm)] bg-primary px-3 text-base font-semibold text-white"
+                  className="flex min-h-11 items-center justify-center rounded-[var(--radius-sm)] px-3 text-base font-semibold"
+                  style={{
+                    backgroundColor: 'var(--color-primary)',
+                    color: 'var(--color-canvas)',
+                  }}
                   onClick={closeMenu}
                 >
                   Get Started

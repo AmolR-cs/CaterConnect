@@ -8,10 +8,11 @@ import { buttonClasses } from '../../components/ui/buttonStyles';
 import { ApiError } from '../../lib/api';
 import { safeRedirectTarget, useAuth } from '../../lib/auth';
 
+/* Dark-theme form field classes */
 const inputClasses =
-  'h-11 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3.5 text-[15px] text-ink transition-colors placeholder:text-ink-muted/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 aria-[invalid=true]:border-danger';
-const labelClasses = 'mb-1.5 block text-sm font-medium text-ink';
-const fieldErrorClasses = 'mt-1.5 text-sm text-danger';
+  'input-base aria-[invalid=true]:border-[var(--color-danger)]';
+const labelClasses = 'mb-1.5 block text-sm font-medium' as const;
+const fieldErrorClasses = 'mt-1.5 text-sm' as const;
 
 export function SignInPage() {
   const { signIn } = useAuth();
@@ -19,7 +20,9 @@ export function SignInPage() {
   const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<'email' | 'password', string[]>>>({});
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<'email' | 'password', string[]>>>(
+    {}
+  );
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -29,7 +32,9 @@ export function SignInPage() {
 
     const parsed = loginSchema.safeParse({ email, password });
     if (!parsed.success) {
-      setFieldErrors(parsed.error.flatten().fieldErrors as Partial<Record<'email' | 'password', string[]>>);
+      setFieldErrors(
+        parsed.error.flatten().fieldErrors as Partial<Record<'email' | 'password', string[]>>
+      );
       return;
     }
     setFieldErrors({});
@@ -49,19 +54,48 @@ export function SignInPage() {
   }
 
   return (
-    <div className="container-app flex flex-1 items-center justify-center py-16">
+    <div
+      className="flex flex-1 items-center justify-center py-16 px-4"
+      style={{ backgroundColor: 'var(--color-bg)' }}
+    >
       <div className="w-full max-w-md">
-        <div className="rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-card sm:p-8">
+        {/* Card */}
+        <div
+          className="rounded-[var(--radius-lg)] p-6 sm:p-8"
+          style={{
+            backgroundColor: 'var(--color-surface-raised)',
+            border: '1px solid var(--color-line)',
+            boxShadow: 'var(--shadow-pop)',
+          }}
+        >
           <p className="eyebrow">Welcome back</p>
-          <h1 className="heading-display mt-2 text-2xl sm:text-3xl">Sign in to CaterConnect</h1>
-          <p className="mt-2 text-sm text-ink-muted">
+          <h1
+            className="mt-3 font-display text-2xl font-semibold sm:text-3xl"
+            style={{ color: 'var(--color-ink)' }}
+          >
+            Sign in to CaterConnect
+          </h1>
+          <p className="mt-2 text-sm" style={{ color: 'var(--color-ink-muted)' }}>
             Plan your next event or manage your catering business.
           </p>
+
+          {/* Champagne gold accent line */}
+          <span
+            className="mt-5 block h-px w-10 rounded"
+            style={{
+              background: 'linear-gradient(90deg, var(--color-primary), transparent)',
+            }}
+          />
 
           {formError && (
             <div
               role="alert"
-              className="mt-5 rounded-[var(--radius-sm)] border border-danger/30 bg-danger-50 px-3.5 py-2.5 text-sm text-danger"
+              className="mt-5 rounded-[var(--radius-sm)] px-3.5 py-2.5 text-sm"
+              style={{
+                border: '1px solid rgba(224, 82, 82, 0.3)',
+                backgroundColor: 'var(--color-danger-50)',
+                color: 'var(--color-danger)',
+              }}
             >
               {formError}
             </div>
@@ -69,7 +103,11 @@ export function SignInPage() {
 
           <form className="mt-6 flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
             <div>
-              <label htmlFor="signin-email" className={labelClasses}>
+              <label
+                htmlFor="signin-email"
+                className={labelClasses}
+                style={{ color: 'var(--color-ink)' }}
+              >
                 Email address
               </label>
               <input
@@ -81,16 +119,25 @@ export function SignInPage() {
                 aria-invalid={fieldErrors.email ? true : undefined}
                 aria-describedby={fieldErrors.email ? 'signin-email-error' : undefined}
                 className={inputClasses}
+                placeholder="you@example.com"
               />
               {fieldErrors.email && (
-                <p id="signin-email-error" className={fieldErrorClasses}>
+                <p
+                  id="signin-email-error"
+                  className={fieldErrorClasses}
+                  style={{ color: 'var(--color-danger)' }}
+                >
                   {fieldErrors.email[0]}
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="signin-password" className={labelClasses}>
+              <label
+                htmlFor="signin-password"
+                className={labelClasses}
+                style={{ color: 'var(--color-ink)' }}
+              >
                 Password
               </label>
               <input
@@ -104,7 +151,11 @@ export function SignInPage() {
                 className={inputClasses}
               />
               {fieldErrors.password && (
-                <p id="signin-password-error" className={fieldErrorClasses}>
+                <p
+                  id="signin-password-error"
+                  className={fieldErrorClasses}
+                  style={{ color: 'var(--color-danger)' }}
+                >
                   {fieldErrors.password[0]}
                 </p>
               )}
@@ -120,9 +171,13 @@ export function SignInPage() {
           </form>
         </div>
 
-        <p className="mt-5 text-center text-sm text-ink-muted">
+        <p className="mt-6 text-center text-sm" style={{ color: 'var(--color-ink-muted)' }}>
           New to CaterConnect?{' '}
-          <Link to="/register" className="font-semibold text-primary hover:underline">
+          <Link
+            to="/register"
+            className="font-semibold transition-colors"
+            style={{ color: 'var(--color-primary)' }}
+          >
             Create an account
           </Link>
         </p>

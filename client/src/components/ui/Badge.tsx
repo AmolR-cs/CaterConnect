@@ -1,12 +1,16 @@
 import type { ReactNode } from 'react';
 
+/**
+ * Phase J — dark theme Badge with champagne-gold primary tone.
+ * All tones use dark-aware CSS variable backgrounds.
+ */
 type BadgeTone = 'neutral' | 'primary' | 'secondary' | 'accent';
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  neutral: 'border-line bg-canvas text-ink-muted',
-  primary: 'border-primary-100 bg-primary-50 text-primary',
-  secondary: 'border-secondary-50 bg-secondary-50 text-secondary-600',
-  accent: 'border-warning-50 bg-warning-50 text-accent-600',
+  neutral:   'bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border-[var(--color-line)]',
+  primary:   'bg-primary/15 text-primary border-primary/30',
+  secondary: 'bg-[var(--color-success-50)] text-[var(--color-success)] border-[var(--color-success)]/20',
+  accent:    'bg-[var(--color-warning-50)] text-[var(--color-warning)] border-[var(--color-warning)]/25',
 };
 
 export function Badge({ children, tone = 'neutral' }: { children: ReactNode; tone?: BadgeTone }) {

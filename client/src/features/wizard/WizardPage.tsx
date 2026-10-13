@@ -249,15 +249,21 @@ export function WizardPage() {
   const isActiveEdit = event?.status === 'ACTIVE';
 
   return (
-    <div className="container-app py-10 sm:py-14">
+    <div
+      className="container-app py-10 sm:py-14"
+      style={{ backgroundColor: 'var(--color-bg)' }}
+    >
       <div ref={topRef} aria-hidden="true" />
       <div className="mx-auto max-w-3xl">
         <p className="eyebrow">{isNew ? 'New event' : 'Edit event'}</p>
-        <h1 className="heading-display mt-2 text-2xl sm:text-3xl">
+        <h1
+          className="heading-display mt-2 text-2xl sm:text-3xl"
+          style={{ color: 'var(--color-ink)' }}
+        >
           {isNew ? 'Find your caterer' : isActiveEdit ? 'Update your event' : 'Finish your event'}
         </h1>
         {isNew && (
-          <p className="mt-2 text-sm text-ink-muted">
+          <p className="mt-2 text-sm" style={{ color: 'var(--color-ink-muted)' }}>
             Four short steps. We match you with caterers whose profile fits your requirements —
             you only share your details when you send an enquiry.
           </p>
@@ -285,11 +291,21 @@ export function WizardPage() {
         )}
 
         <form
-          className="mt-6 rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-card sm:p-8"
+          className="mt-6 rounded-[var(--radius-lg)] p-6 sm:p-8"
+          style={{
+            backgroundColor: 'var(--color-surface-raised)',
+            border: '1px solid var(--color-line)',
+            boxShadow: 'var(--shadow-card)',
+          }}
           onSubmit={handleFormSubmit}
           noValidate
         >
-          <h2 className="text-lg font-semibold text-ink">{WIZARD_STEP_LABELS[step]}</h2>
+          <h2
+            className="text-lg font-semibold"
+            style={{ color: 'var(--color-ink)' }}
+          >
+            {WIZARD_STEP_LABELS[step]}
+          </h2>
           <div className="mt-5 flex flex-col gap-5">
             <StepFields
               step={step}

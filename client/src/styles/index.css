@@ -1,74 +1,109 @@
 @import 'tailwindcss';
 
 /*
- * CaterConnect design tokens — mirrors DESIGN_SYSTEM.md v1.0.
- * Tailwind v4 @theme: these variables generate the utility classes (bg-primary, text-ink, ...).
- * Change tokens here and in DESIGN_SYSTEM.md together, with product-owner approval.
+ * CaterConnect design tokens — Phase J Premium Dark Theme.
+ * Palette: Charcoal Grey + Near-Black + Champagne Gold.
+ * Updated from DESIGN_SYSTEM.md v1.0 → v2.0 (Phase J).
+ * Tailwind v4 @theme: variables generate utility classes (bg-canvas, text-ink, …).
  */
 @theme {
-  /* Brand palette */
-  --color-primary: #2457a7;
-  --color-primary-hover: #1c4485;
-  --color-primary-50: #eef3fb;
-  --color-primary-100: #d9e4f5;
-  --color-primary-600: #1c4485;
+  /* ── Core brand palette ─────────────────────────────────────────────── */
+  /* Champagne gold — primary accent, CTAs, active states */
+  --color-primary:       #D6AD65;
+  --color-primary-hover: #C49A50;
+  /* Dark gold tints — used for icon circles, hover fills on dark surfaces */
+  --color-primary-50:    #241B0A;
+  --color-primary-100:   #382A12;
+  --color-primary-600:   #B88A3E;
 
-  --color-secondary: #14a38b;
-  --color-secondary-50: #e7f6f2;
-  --color-secondary-600: #0e8570;
+  /* Soft champagne — highlights, decorative details */
+  --color-accent:        #F0D8A8;
+  /* Dark tint for accent (used in icon circles, hover fills) */
+  --color-accent-50:     #2A1F09;
+  --color-accent-600:    #C49A50;
 
-  --color-accent: #f4a340;
-  --color-accent-50: #fdf3e4;
-  --color-accent-600: #d07f1f;
+  /* Teal — success/positive semantic (kept for status badges) */
+  --color-secondary:     #2EB89A;
+  /* Dark teal tint for dark surfaces */
+  --color-secondary-50:  #0D2218;
+  --color-secondary-600: #1E9B81;
 
-  /* Neutrals */
-  --color-canvas: #f7f9fc;
-  --color-surface: #ffffff;
-  --color-ink: #17243a;
-  --color-ink-muted: #5b6678;
-  --color-line: #dce3ed;
-  --color-line-strong: #b9c4d4;
+  /* ── Dark surface scale ─────────────────────────────────────────────── */
+  /* Deepest backgrounds — hero, depth layers */
+  --color-canvas:        #0C0D0F;
+  /* Primary app background — signature charcoal */
+  --color-bg:            #171717;
+  /* Secondary surface — nav, panels */
+  --color-surface:       #202124;
+  /* Elevated card surface */
+  --color-surface-raised:#252525;
+  /* Subtle hover/selected surface */
+  --color-surface-hover: #2B2B2B;
 
-  /* Semantic + status */
-  --color-success: #14a38b;
-  --color-success-50: #e7f6f2;
-  --color-warning: #f4a340;
-  --color-warning-50: #fdf3e4;
-  --color-danger: #c2452d;
-  --color-danger-50: #fbedea;
-  --color-info: #2457a7;
-  --color-info-50: #eef3fb;
+  /* ── Typography ─────────────────────────────────────────────────────── */
+  /* Primary text — warm off-white */
+  --color-ink:           #F5F1E9;
+  /* Secondary text — muted grey */
+  --color-ink-muted:     #B0AFB3;
+  /* Disabled / placeholder */
+  --color-ink-faint:     #6B6B70;
 
-  /* Typography */
+  /* ── Borders ─────────────────────────────────────────────────────────── */
+  /* Subtle dividers */
+  --color-line:          #383838;
+  /* Stronger borders (inputs, focus areas) */
+  --color-line-strong:   #505050;
+  /* Input stroke */
+  --color-input-border:  #454545;
+
+  /* ── Semantic / status ──────────────────────────────────────────────── */
+  --color-success:       #2EB89A;
+  --color-success-50:    #0F2B25;
+  --color-warning:       #D6AD65;
+  --color-warning-50:    #2C2109;
+  --color-danger:        #E05252;
+  --color-danger-50:     #2D0F0F;
+  --color-info:          #5B9BD5;
+  --color-info-50:       #0F1E2D;
+
+  /* ── Typography ─────────────────────────────────────────────────────── */
   --font-display: 'Fraunces Variable', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans:    'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  /* Radii */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  /* ── Radii ───────────────────────────────────────────────────────────── */
+  --radius-sm:   8px;
+  --radius-md:   12px;
+  --radius-lg:   16px;
+  --radius-full: 9999px;
 
-  /* Elevation — warm-gray tinted, never black */
-  --shadow-soft: 0 1px 2px rgb(23 36 58 / 0.06);
-  --shadow-card: 0 2px 8px rgb(23 36 58 / 0.08), 0 1px 2px rgb(23 36 58 / 0.04);
-  --shadow-pop: 0 8px 24px rgb(23 36 58 / 0.12);
+  /* ── Elevation — dark-tinted, never pure black ───────────────────────── */
+  --shadow-soft: 0 1px 3px rgb(0 0 0 / 0.25);
+  --shadow-card: 0 2px 8px rgb(0 0 0 / 0.35), 0 1px 2px rgb(0 0 0 / 0.20);
+  --shadow-pop:  0 8px 32px rgb(0 0 0 / 0.50), 0 2px 8px rgb(0 0 0 / 0.30);
 
-  /* Motion */
+  /* Champagne gold glow — for primary buttons / active states */
+  --shadow-gold: 0 0 16px rgb(214 173 101 / 0.20);
+
+  /* ── Motion ──────────────────────────────────────────────────────────── */
   --ease-brand: cubic-bezier(0.2, 0.6, 0.2, 1);
 }
 
+/* ── Base layer ──────────────────────────────────────────────────────────── */
 @layer base {
   html {
     scroll-behavior: smooth;
+    color-scheme: dark;
   }
 
   body {
-    @apply bg-canvas text-ink font-sans antialiased;
+    @apply font-sans antialiased;
+    background-color: var(--color-bg);
+    color: var(--color-ink);
     font-size: 0.9375rem;
     line-height: 1.6;
   }
 
-  /* Visible keyboard focus everywhere (DESIGN_SYSTEM §8) */
+  /* Visible keyboard focus ring — champagne gold for dark bg */
   :focus-visible {
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
@@ -76,17 +111,30 @@
   }
 
   ::selection {
-    background: var(--color-primary-100);
+    background: rgb(214 173 101 / 0.25);
+    color: var(--color-ink);
   }
 
-  /* Reduced-motion: collapse animation/transition durations (DESIGN_SYSTEM §5) */
+  /* Scrollbar — dark themed */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--color-canvas);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-line-strong);
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-ink-faint);
+  }
+
+  /* Reduced-motion: collapse all animation durations (DESIGN_SYSTEM §5) */
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
-    *,
-    *::before,
-    *::after {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
@@ -94,18 +142,125 @@
   }
 }
 
+/* ── Component layer ─────────────────────────────────────────────────────── */
 @layer components {
+  /* Layout container */
   .container-app {
     @apply mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8;
   }
 
+  /* Display / editorial headings */
   .heading-display {
-    @apply font-display font-semibold text-ink;
-    letter-spacing: -0.01em;
+    font-family: var(--font-display);
+    font-weight: 600;
+    color: var(--color-ink);
+    letter-spacing: -0.02em;
   }
 
+  /* Section eyebrow kickers */
   .eyebrow {
-    @apply text-xs font-semibold uppercase text-primary;
-    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-primary);
   }
+
+  /* ── Card base ─────────────────────────────────────────────────────── */
+  .card {
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+  }
+
+  .card-interactive {
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    transition: border-color 150ms var(--ease-brand),
+                box-shadow   150ms var(--ease-brand),
+                transform    150ms var(--ease-brand);
+  }
+  .card-interactive:hover {
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-pop);
+    transform: translateY(-1px);
+  }
+
+  /* ── Form inputs ───────────────────────────────────────────────────── */
+  .input-base {
+    height: 44px;
+    width: 100%;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-input-border);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    padding: 0 0.875rem;
+    font-size: 0.9375rem;
+    transition: border-color 150ms var(--ease-brand),
+                box-shadow   150ms var(--ease-brand);
+    outline: none;
+  }
+  .input-base::placeholder {
+    color: var(--color-ink-faint);
+  }
+  .input-base:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgb(214 173 101 / 0.18);
+  }
+  .input-base[aria-invalid='true'] {
+    border-color: var(--color-danger);
+  }
+
+  /* ── Gold divider line ─────────────────────────────────────────────── */
+  .gold-divider {
+    display: block;
+    width: 2.5rem;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-primary), transparent);
+    border-radius: 1px;
+    margin-top: 0.75rem;
+  }
+
+  /* ── Section background variants ───────────────────────────────────── */
+  .section-dark {
+    background-color: var(--color-canvas);
+  }
+  .section-mid {
+    background-color: var(--color-surface);
+  }
+  .section-raised {
+    background-color: var(--color-surface-raised);
+  }
+
+  /* ── Skeleton loader ─────────────────────────────────────────────────── */
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--color-surface) 25%,
+      var(--color-surface-hover) 50%,
+      var(--color-surface) 75%
+    );
+    background-size: 200% 100%;
+    border-radius: var(--radius-sm);
+    animation: shimmer 1.6s infinite;
+  }
+  @keyframes shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton { animation: none; background-color: var(--color-surface); }
+  }
+
+  /* ── Status badge tones ─────────────────────────────────────────────── */
+  .badge-success  { background: var(--color-success-50); color: var(--color-success); }
+  .badge-warning  { background: var(--color-warning-50); color: var(--color-warning); }
+  .badge-danger   { background: var(--color-danger-50);  color: var(--color-danger);  }
+  .badge-info     { background: var(--color-info-50);    color: var(--color-info);    }
+  .badge-muted    { background: var(--color-surface-hover); color: var(--color-ink-muted); }
+  .badge-primary  { background: rgb(214 173 101 / 0.15); color: var(--color-primary); }
+  .badge-accent   { background: rgb(240 216 168 / 0.12); color: var(--color-accent);  }
 }

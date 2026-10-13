@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 import { Button } from '../../components/ui/Button';
 import { ApiError } from '../../lib/api';
+import { stripDemo } from '../../lib/format';
 import { addNegotiationNote, type NegotiationNoteDto } from '../../lib/workflow';
 
 interface NegotiationThreadProps {
@@ -61,7 +62,7 @@ export function NegotiationThread({
   return (
     <section
       aria-labelledby="notes-heading"
-      className="rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-card sm:p-8"
+      className="rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] p-6 shadow-card sm:p-8"
     >
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -73,14 +74,14 @@ export function NegotiationThread({
             Direct, private communication between you and the other party.
           </p>
         </div>
-        <span className="text-xs font-medium text-ink-muted bg-canvas px-2.5 py-1 rounded-full border border-line">
+        <span className="text-xs font-medium text-ink-muted bg-[var(--color-surface)] px-2.5 py-1 rounded-full border border-line">
           {notes.length} {notes.length === 1 ? 'message' : 'messages'}
         </span>
       </div>
 
       <div className="space-y-4 mb-6 max-h-[420px] overflow-y-auto pr-1">
         {notes.length === 0 ? (
-          <div className="py-8 text-center rounded-[var(--radius-sm)] border border-dashed border-line bg-canvas/50">
+          <div className="py-8 text-center rounded-[var(--radius-sm)] border border-dashed border-line bg-[var(--color-surface)]">
             <MessageSquare size={28} className="mx-auto text-ink-muted/40 mb-2" />
             <p className="text-sm font-medium text-ink">No notes exchanged yet</p>
             <p className="text-xs text-ink-muted mt-1 max-w-sm mx-auto">
@@ -95,24 +96,24 @@ export function NegotiationThread({
                 key={note.id}
                 className={`flex gap-3 p-4 rounded-[var(--radius-sm)] border transition-colors ${
                   isMe
-                    ? 'border-primary-100 bg-primary-50/40 ml-4 sm:ml-8'
-                    : 'border-line bg-canvas/50 mr-4 sm:mr-8'
+                    ? 'border-primary/30 bg-[var(--color-surface)] ml-4 sm:ml-8'
+                    : 'border-line bg-[var(--color-surface-hover)] mr-4 sm:mr-8'
                 }`}
               >
                 <div
                   className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                     isMe
-                      ? 'bg-primary text-white'
-                      : 'bg-secondary-50 text-secondary-600 border border-secondary-100'
+                      ? 'bg-primary text-canvas'
+                      : 'bg-primary/20 text-primary border border-primary/30'
                   }`}
                   aria-hidden
                 >
-                  {note.authorName.slice(0, 1).toUpperCase()}
+                  {stripDemo(note.authorName).slice(0, 1).toUpperCase()}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                     <span className="text-xs font-semibold text-ink">
-                      {note.authorName} {isMe && <span className="text-primary font-normal">(You)</span>}
+                      {stripDemo(note.authorName)} {isMe && <span className="text-primary font-normal">(You)</span>}
                     </span>
                     <time className="text-[11px] text-ink-muted" dateTime={note.createdAt}>
                       {formatNoteDate(note.createdAt)}
@@ -133,7 +134,12 @@ export function NegotiationThread({
           {errorMessage && (
             <div
               role="alert"
-              className="rounded-[var(--radius-sm)] border border-danger-50 bg-danger-50 p-2.5 text-xs text-danger"
+              className="rounded-[var(--radius-sm)] p-2.5 text-xs"
+              style={{
+                backgroundColor: 'var(--color-danger-50)',
+                color: 'var(--color-danger)',
+                border: '1px solid rgba(224, 82, 82, 0.3)',
+              }}
             >
               {errorMessage}
             </div>
@@ -154,7 +160,7 @@ export function NegotiationThread({
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder="Type your message, query, or note here…"
-              className="w-full rounded-[var(--radius-sm)] border border-line bg-surface p-3 text-sm text-ink placeholder:text-ink-muted/50 focus:border-primary focus:outline-none"
+              className="w-full rounded-[var(--radius-sm)] border border-[var(--color-input-border)] bg-[var(--color-surface)] p-3 text-sm text-ink placeholder:text-ink-muted/50 focus:border-primary focus:outline-none transition-colors"
             />
           </div>
 

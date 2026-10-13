@@ -17,7 +17,7 @@ export function CompareBar({ selectedCount, onCompare, onClear }: CompareBarProp
       : '';
 
   return (
-    <div className="sticky bottom-4 z-30 mt-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-lg)] border border-line bg-surface px-4 py-3 shadow-pop sm:px-5">
+    <div className="sticky bottom-4 z-30 mt-6 flex flex-wrap items-center gap-3 rounded-[var(--radius-lg)] border border-primary/30 bg-[var(--color-surface-raised)] px-4 py-3 shadow-pop backdrop-blur-md sm:px-5">
       <p className="text-sm text-ink" aria-live="polite">
         <span className="font-semibold tabular-nums">{selectedCount}</span> of {MAX_COMPARE} selected
         {hint}

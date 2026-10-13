@@ -155,7 +155,7 @@ function SummaryGroup({
   onEditStep: (step: WizardStep) => void;
 }) {
   return (
-    <div className="rounded-[var(--radius-md)] border border-line bg-canvas/70 p-4">
+    <div className="rounded-[var(--radius-md)] border border-line bg-[var(--color-surface)] p-4">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-sm font-semibold text-ink">{title}</h3>
         <button

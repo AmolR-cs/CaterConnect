@@ -59,14 +59,14 @@ export function CompareDialog({ items, daysUntilEvent, onClose }: CompareDialogP
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6">
-      <div className="absolute inset-0 bg-ink/40" aria-hidden onClick={onClose} />
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" aria-hidden onClick={onClose} />
 
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="compare-heading"
-        className="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[var(--radius-lg)] bg-surface shadow-pop sm:max-w-5xl sm:rounded-[var(--radius-lg)]"
+        className="relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[var(--radius-lg)] bg-[var(--color-surface-raised)] border border-[var(--color-line)] shadow-pop sm:max-w-5xl sm:rounded-[var(--radius-lg)]"
       >
         <header className="flex items-start justify-between gap-4 border-b border-line px-5 py-4 sm:px-6">
           <div>

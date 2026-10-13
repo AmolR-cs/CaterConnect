@@ -150,21 +150,21 @@ export function QuotationModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
     >
       <div
-        className="fixed inset-0 bg-[#17243A]/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
         onClick={onClose}
         aria-hidden
       />
 
       <div
         ref={panelRef}
-        className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-pop sm:p-8"
+        className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] p-6 shadow-pop sm:p-8"
       >
         <button
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-5 right-5 inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:outline-primary"
+          className="absolute top-5 right-5 inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-[var(--color-surface-hover)] hover:text-ink focus-visible:outline-2 focus-visible:outline-primary"
         >
           <X size={18} strokeWidth={2} />
         </button>
@@ -184,7 +184,12 @@ export function QuotationModal({
         {errorMessage && (
           <div
             role="alert"
-            className="mb-5 rounded-[var(--radius-sm)] border border-danger-50 bg-danger-50 p-3 text-sm text-danger"
+            className="mb-5 rounded-[var(--radius-sm)] p-3 text-sm"
+            style={{
+              backgroundColor: 'var(--color-danger-50)',
+              color: 'var(--color-danger)',
+              border: '1px solid rgba(224, 82, 82, 0.3)',
+            }}
           >
             {errorMessage}
           </div>
@@ -206,11 +211,11 @@ export function QuotationModal({
                   placeholder="e.g. 75000"
                   value={priceTotal}
                   onChange={(e) => setPriceTotal(e.target.value)}
-                  className="w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none"
+                  className="w-full rounded-[var(--radius-sm)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none transition-colors"
                 />
               </div>
               {pricePerPerson !== null && (
-                <p className="mt-1 text-xs text-secondary-600 font-medium">
+                <p className="mt-1 text-xs text-secondary font-medium">
                   Approx. ₹{pricePerPerson.toLocaleString('en-IN')}/person
                 </p>
               )}
@@ -228,7 +233,7 @@ export function QuotationModal({
                 required
                 value={guestCount}
                 onChange={(e) => setGuestCount(e.target.value)}
-                className="w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none"
+                className="w-full rounded-[var(--radius-sm)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none transition-colors"
               />
             </div>
           </div>
@@ -242,7 +247,7 @@ export function QuotationModal({
               type="date"
               value={validUntil}
               onChange={(e) => setValidUntil(e.target.value)}
-              className="w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none"
+              className="w-full rounded-[var(--radius-sm)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-ink focus:border-primary focus:outline-none transition-colors"
             />
           </div>
 
@@ -261,7 +266,7 @@ export function QuotationModal({
               placeholder="List courses, welcome drinks, appetizers, main courses, desserts, live counters…"
               value={menuDetails}
               onChange={(e) => setMenuDetails(e.target.value)}
-              className="w-full rounded-[var(--radius-sm)] border border-line bg-surface p-3 text-sm text-ink placeholder:text-ink-muted/50 focus:border-primary focus:outline-none"
+              className="w-full rounded-[var(--radius-sm)] border border-[var(--color-input-border)] bg-[var(--color-surface)] p-3 text-sm text-ink placeholder:text-ink-muted/50 focus:border-primary focus:outline-none transition-colors"
             />
           </div>
 
@@ -277,7 +282,7 @@ export function QuotationModal({
                 placeholder="e.g. Cutlery, service boys, chaffing dishes, cleanup…"
                 value={inclusions}
                 onChange={(e) => setInclusions(e.target.value)}
-                className="w-full rounded-[var(--radius-sm)] border border-line bg-surface p-3 text-sm text-ink placeholder:text-ink-muted/50 focus:border-primary focus:outline-none"
+                className="w-full rounded-[var(--radius-sm)] border border-[var(--color-input-border)] bg-[var(--color-surface)] p-3 text-sm text-ink placeholder:text-ink-muted/50 focus:border-primary focus:outline-none transition-colors"
               />
             </div>
 
@@ -292,7 +297,7 @@ export function QuotationModal({
                 placeholder="e.g. Transportation outside municipal limits, water jars, extra hour service…"
                 value={exclusions}
                 onChange={(e) => setExclusions(e.target.value)}
-                className="w-full rounded-[var(--radius-sm)] border border-line bg-surface p-3 text-sm text-ink placeholder:text-ink-muted/50 focus:border-primary focus:outline-none"
+                className="w-full rounded-[var(--radius-sm)] border border-[var(--color-input-border)] bg-[var(--color-surface)] p-3 text-sm text-ink placeholder:text-ink-muted/50 focus:border-primary focus:outline-none transition-colors"
               />
             </div>
           </div>
@@ -308,7 +313,7 @@ export function QuotationModal({
               placeholder="e.g. 5% GST applicable; ₹5,000 generator charge if power backup required."
               value={additionalCharges}
               onChange={(e) => setAdditionalCharges(e.target.value)}
-              className="w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-muted/50 focus:border-primary focus:outline-none"
+              className="w-full rounded-[var(--radius-sm)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-ink placeholder:text-ink-muted/50 focus:border-primary focus:outline-none transition-colors"
             />
           </div>
 

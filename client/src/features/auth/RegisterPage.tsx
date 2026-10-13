@@ -9,11 +9,6 @@ import { ApiError } from '../../lib/api';
 import { safeRedirectTarget, useAuth } from '../../lib/auth';
 import type { RegisterFormValues } from '../../lib/auth';
 
-const inputClasses =
-  'h-11 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3.5 text-[15px] text-ink transition-colors placeholder:text-ink-muted/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 aria-[invalid=true]:border-danger';
-const labelClasses = 'mb-1.5 block text-sm font-medium text-ink';
-const fieldErrorClasses = 'mt-1.5 text-sm text-danger';
-
 const ROLE_OPTIONS = [
   {
     value: 'CUSTOMER' as const,
@@ -87,33 +82,58 @@ export function RegisterPage() {
     const message = errorFor(field);
     if (!message) return null;
     return (
-      <p id={id} className={fieldErrorClasses} role="alert">
+      <p id={id} role="alert" style={{ color: 'var(--color-danger)' }} className="mt-1.5 text-sm">
         {message}
       </p>
     );
   }
 
   return (
-    <div className="container-app flex flex-1 items-center justify-center py-16">
-      <div className="w-full max-w-xl">
-        <div className="rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-card sm:p-8">
+    <div
+      className="flex flex-1 items-center justify-center py-16"
+      style={{ backgroundColor: 'var(--color-bg)' }}
+    >
+      <div className="container-app w-full max-w-xl">
+        <div
+          className="rounded-[var(--radius-lg)] p-6 sm:p-8"
+          style={{
+            backgroundColor: 'var(--color-surface-raised)',
+            border: '1px solid var(--color-line)',
+            boxShadow: 'var(--shadow-pop)',
+          }}
+        >
           <p className="eyebrow">Create your account</p>
           <h1 className="heading-display mt-2 text-2xl sm:text-3xl">Join CaterConnect</h1>
+          <span
+            className="mt-5 block h-px w-10 rounded"
+            style={{ background: 'linear-gradient(90deg, var(--color-primary), transparent)' }}
+          />
 
           <form className="mt-6 flex flex-col gap-5" onSubmit={handleSubmit} noValidate>
             <fieldset>
-              <legend className={labelClasses}>I am joining as</legend>
+              <legend
+                className="mb-1.5 block text-sm font-medium"
+                style={{ color: 'var(--color-ink)' }}
+              >
+                I am joining as
+              </legend>
               <div className="grid gap-3 sm:grid-cols-2">
                 {ROLE_OPTIONS.map((option) => {
                   const selected = form.role === option.value;
                   return (
                     <label
                       key={option.value}
-                      className={`cursor-pointer rounded-[var(--radius-md)] border p-4 transition-colors ${
+                      className="cursor-pointer rounded-[var(--radius-md)] p-4 transition-colors"
+                      style={
                         selected
-                          ? 'border-primary bg-primary-50 ring-1 ring-primary'
-                          : 'border-line hover:border-line-strong'
-                      }`}
+                          ? {
+                              border: '1px solid var(--color-primary)',
+                              backgroundColor: 'rgba(214,173,101,0.08)',
+                            }
+                          : {
+                              border: '1px solid var(--color-line)',
+                            }
+                      }
                     >
                       <input
                         type="radio"
@@ -123,8 +143,16 @@ export function RegisterPage() {
                         onChange={() => update('role', option.value)}
                         className="sr-only"
                       />
-                      <span className="block text-sm font-semibold text-ink">{option.title}</span>
-                      <span className="mt-1 block text-xs leading-relaxed text-ink-muted">
+                      <span
+                        className="block text-sm font-semibold"
+                        style={{ color: 'var(--color-ink)' }}
+                      >
+                        {option.title}
+                      </span>
+                      <span
+                        className="mt-1 block text-xs leading-relaxed"
+                        style={{ color: 'var(--color-ink-muted)' }}
+                      >
                         {option.description}
                       </span>
                     </label>
@@ -134,7 +162,11 @@ export function RegisterPage() {
             </fieldset>
 
             <div>
-              <label htmlFor="register-fullName" className={labelClasses}>
+              <label
+                htmlFor="register-fullName"
+                className="mb-1.5 block text-sm font-medium"
+                style={{ color: 'var(--color-ink)' }}
+              >
                 Full name
               </label>
               <input
@@ -145,7 +177,7 @@ export function RegisterPage() {
                 onChange={(event) => update('fullName', event.target.value)}
                 aria-invalid={errorFor('fullName') ? true : undefined}
                 aria-describedby={errorFor('fullName') ? 'register-fullName-error' : undefined}
-                className={inputClasses}
+                className="input-base"
                 placeholder={form.role === 'CATERER' ? 'e.g. Priya Nair' : 'e.g. Rohan Gupta'}
               />
               {renderFieldError('fullName', 'register-fullName-error')}
@@ -153,7 +185,11 @@ export function RegisterPage() {
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <label htmlFor="register-email" className={labelClasses}>
+                <label
+                  htmlFor="register-email"
+                  className="mb-1.5 block text-sm font-medium"
+                  style={{ color: 'var(--color-ink)' }}
+                >
                   Email address
                 </label>
                 <input
@@ -164,15 +200,22 @@ export function RegisterPage() {
                   onChange={(event) => update('email', event.target.value)}
                   aria-invalid={errorFor('email') ? true : undefined}
                   aria-describedby={errorFor('email') ? 'register-email-error' : undefined}
-                  className={inputClasses}
+                  className="input-base"
                   placeholder="you@example.com"
                 />
                 {renderFieldError('email', 'register-email-error')}
               </div>
 
               <div>
-                <label htmlFor="register-phone" className={labelClasses}>
-                  Phone <span className="font-normal text-ink-muted">(optional)</span>
+                <label
+                  htmlFor="register-phone"
+                  className="mb-1.5 block text-sm font-medium"
+                  style={{ color: 'var(--color-ink)' }}
+                >
+                  Phone{' '}
+                  <span className="font-normal" style={{ color: 'var(--color-ink-muted)' }}>
+                    (optional)
+                  </span>
                 </label>
                 <input
                   id="register-phone"
@@ -182,7 +225,7 @@ export function RegisterPage() {
                   onChange={(event) => update('phone', event.target.value)}
                   aria-invalid={errorFor('phone') ? true : undefined}
                   aria-describedby={errorFor('phone') ? 'register-phone-error' : undefined}
-                  className={inputClasses}
+                  className="input-base"
                   placeholder="+91 98765 43210"
                 />
                 {renderFieldError('phone', 'register-phone-error')}
@@ -190,7 +233,11 @@ export function RegisterPage() {
             </div>
 
             <div>
-              <label htmlFor="register-password" className={labelClasses}>
+              <label
+                htmlFor="register-password"
+                className="mb-1.5 block text-sm font-medium"
+                style={{ color: 'var(--color-ink)' }}
+              >
                 Password
               </label>
               <input
@@ -201,12 +248,16 @@ export function RegisterPage() {
                 onChange={(event) => update('password', event.target.value)}
                 aria-invalid={errorFor('password') ? true : undefined}
                 aria-describedby={errorFor('password') ? 'register-password-hint' : undefined}
-                className={inputClasses}
+                className="input-base"
               />
               {errorFor('password') ? (
                 renderFieldError('password', 'register-password-hint')
               ) : (
-                <p id="register-password-hint" className="mt-1.5 text-sm text-ink-muted">
+                <p
+                  id="register-password-hint"
+                  className="mt-1.5 text-sm"
+                  style={{ color: 'var(--color-ink-muted)' }}
+                >
                   At least 8 characters, with at least one letter and one number.
                 </p>
               )}
@@ -215,7 +266,11 @@ export function RegisterPage() {
             {form.role === 'CATERER' && (
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="register-businessName" className={labelClasses}>
+                  <label
+                    htmlFor="register-businessName"
+                    className="mb-1.5 block text-sm font-medium"
+                    style={{ color: 'var(--color-ink)' }}
+                  >
                     Business name
                   </label>
                   <input
@@ -228,14 +283,18 @@ export function RegisterPage() {
                     aria-describedby={
                       errorFor('businessName') ? 'register-businessName-error' : undefined
                     }
-                    className={inputClasses}
+                    className="input-base"
                     placeholder="e.g. Sharma Caterers"
                   />
                   {renderFieldError('businessName', 'register-businessName-error')}
                 </div>
 
                 <div>
-                  <label htmlFor="register-baseCity" className={labelClasses}>
+                  <label
+                    htmlFor="register-baseCity"
+                    className="mb-1.5 block text-sm font-medium"
+                    style={{ color: 'var(--color-ink)' }}
+                  >
                     Base city
                   </label>
                   <select
@@ -244,7 +303,7 @@ export function RegisterPage() {
                     onChange={(event) => update('baseCity', event.target.value || undefined)}
                     aria-invalid={errorFor('baseCity') ? true : undefined}
                     aria-describedby={errorFor('baseCity') ? 'register-baseCity-error' : undefined}
-                    className={inputClasses}
+                    className="input-base"
                   >
                     <option value="">Select your city</option>
                     {CITIES.map((city) => (
@@ -261,7 +320,12 @@ export function RegisterPage() {
             {formError && (
               <div
                 role="alert"
-                className="rounded-[var(--radius-sm)] border border-danger/30 bg-danger-50 px-3.5 py-2.5 text-sm text-danger"
+                className="rounded-[var(--radius-sm)] px-3.5 py-2.5 text-sm"
+                style={{
+                  border: '1px solid rgba(224,82,82,0.3)',
+                  backgroundColor: 'var(--color-danger-50)',
+                  color: 'var(--color-danger)',
+                }}
               >
                 {formError}
               </div>
@@ -277,9 +341,9 @@ export function RegisterPage() {
           </form>
         </div>
 
-        <p className="mt-5 text-center text-sm text-ink-muted">
+        <p className="mt-5 text-center text-sm" style={{ color: 'var(--color-ink-muted)' }}>
           Already have an account?{' '}
-          <Link to="/signin" className="font-semibold text-primary hover:underline">
+          <Link to="/signin" className="font-semibold hover:underline" style={{ color: 'var(--color-primary)' }}>
             Sign in
           </Link>
         </p>

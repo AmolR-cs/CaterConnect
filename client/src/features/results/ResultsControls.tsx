@@ -1,7 +1,7 @@
 import type { RecommendationSort } from '@caterconnect/shared';
 
 const SELECT_CLASSES =
-  'h-11 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3 text-[15px] text-ink transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25';
+  'h-11 w-full rounded-[var(--radius-sm)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-3 text-[15px] text-ink transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 cursor-pointer';
 const LABEL_CLASSES = 'mb-1.5 block text-sm font-medium text-ink';
 
 const MIN_SCORE_OPTIONS = [
@@ -31,7 +31,7 @@ export function ResultsControls({
   onChange,
 }: ResultsControlsProps) {
   return (
-    <div className="mt-6 flex flex-wrap items-end gap-4 rounded-[var(--radius-lg)] border border-line bg-surface p-4 shadow-card sm:p-5">
+    <div className="mt-6 flex flex-wrap items-end gap-4 rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] p-4 shadow-card sm:p-5">
       <div>
         <label htmlFor="results-sort" className={LABEL_CLASSES}>
           Sort by

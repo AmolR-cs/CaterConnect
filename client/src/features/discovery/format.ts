@@ -3,6 +3,15 @@ import type { CatererSummary } from './api';
 /** Shown when a caterer has not published an attribute — never guessed, never left blank. */
 export const NOT_LISTED = 'Not listed';
 
+/**
+ * Strips unwanted '(Demo)' suffixes from displayed business names and user names
+ * in the presentation layer without altering database records or seed fixtures.
+ */
+export function stripDemo(name: string | null | undefined): string {
+  if (!name) return '';
+  return name.replace(/\s*\(\s*demo\s*\)/gi, '').trim();
+}
+
 export function formatPriceRange(min: number | null, max: number | null): string {
   if (min != null && max != null) return `₹${min}–₹${max} per plate`;
   if (min != null) return `From ₹${min} per plate`;

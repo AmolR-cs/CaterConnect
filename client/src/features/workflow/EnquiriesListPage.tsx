@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import { stripDemo } from '../../lib/format';
 import { fetchEnquiries, type EnquiryListItem } from '../../lib/workflow';
 
 type FilterTab = 'all' | 'open' | 'closed';
@@ -79,45 +80,41 @@ export function EnquiriesListPage() {
       {/* Tabs / Filters */}
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
         <div className="flex gap-2" role="tablist" aria-label="Enquiry status filter">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'all'}
-            onClick={() => setActiveTab('all')}
-            className={`min-h-9 rounded-[var(--radius-sm)] px-3.5 text-xs font-semibold transition-colors ${
-              activeTab === 'all'
-                ? 'bg-primary text-white'
-                : 'bg-canvas text-ink-muted hover:text-ink'
-            }`}
-          >
-            All ({enquiries.length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'open'}
-            onClick={() => setActiveTab('open')}
-            className={`min-h-9 rounded-[var(--radius-sm)] px-3.5 text-xs font-semibold transition-colors ${
-              activeTab === 'open'
-                ? 'bg-primary text-white'
-                : 'bg-canvas text-ink-muted hover:text-ink'
-            }`}
-          >
-            Open ({enquiries.filter((e) => ['SENT', 'VIEWED', 'QUOTED'].includes(e.status)).length})
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'closed'}
-            onClick={() => setActiveTab('closed')}
-            className={`min-h-9 rounded-[var(--radius-sm)] px-3.5 text-xs font-semibold transition-colors ${
-              activeTab === 'closed'
-                ? 'bg-primary text-white'
-                : 'bg-canvas text-ink-muted hover:text-ink'
-            }`}
-          >
-            Closed ({enquiries.filter((e) => ['ACCEPTED', 'DECLINED', 'WITHDRAWN', 'CLOSED'].includes(e.status)).length})
-          </button>
+          {(
+            [
+              { key: 'all' as const, label: `All (${enquiries.length})` },
+              {
+                key: 'open' as const,
+                label: `Open (${enquiries.filter((e) => ['SENT', 'VIEWED', 'QUOTED'].includes(e.status)).length})`,
+              },
+              {
+                key: 'closed' as const,
+                label: `Closed (${enquiries.filter((e) => ['ACCEPTED', 'DECLINED', 'WITHDRAWN', 'CLOSED'].includes(e.status)).length})`,
+              },
+            ] as const
+          ).map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={activeTab === key}
+              onClick={() => setActiveTab(key)}
+              className="min-h-9 rounded-[var(--radius-sm)] px-3.5 text-xs font-semibold transition-all"
+              style={
+                activeTab === key
+                  ? {
+                      backgroundColor: 'var(--color-primary)',
+                      color: 'var(--color-canvas)',
+                    }
+                  : {
+                      backgroundColor: 'var(--color-surface-hover)',
+                      color: 'var(--color-ink-muted)',
+                    }
+              }
+            >
+              {label}
+            </button>
+          ))}
         </div>
 
         <Link
@@ -136,19 +133,22 @@ export function EnquiriesListPage() {
             <p className="text-sm">Loading enquiries…</p>
           </div>
         ) : error ? (
-          <div className="rounded-[var(--radius-lg)] border border-line bg-surface p-8 text-center">
+          <div className="rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] p-8 text-center shadow-card">
             <p className="text-sm text-danger">{error}</p>
             <button
               type="button"
               onClick={() => setReloadKey((k) => k + 1)}
-              className="mt-4 rounded-[var(--radius-sm)] bg-primary px-4 py-2 text-xs font-semibold text-white"
+              className="mt-4 rounded-[var(--radius-sm)] bg-primary px-4 py-2 text-xs font-semibold text-canvas"
             >
               Retry
             </button>
           </div>
         ) : filteredEnquiries.length === 0 ? (
-          <div className="rounded-[var(--radius-lg)] border border-line bg-surface p-12 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-50 text-primary mb-4">
+          <div className="rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] p-12 text-center shadow-card">
+            <div
+              className="mx-auto flex h-14 w-14 items-center justify-center rounded-full mb-4"
+              style={{ backgroundColor: 'rgba(214,173,101,0.1)', color: 'var(--color-primary)' }}
+            >
               <Inbox size={28} strokeWidth={1.75} />
             </div>
             <h2 className="font-display text-xl font-semibold text-ink">
@@ -165,13 +165,13 @@ export function EnquiriesListPage() {
               <div className="mt-6 flex justify-center gap-3">
                 <Link
                   to="/events"
-                  className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-sm)] bg-primary px-5 text-sm font-semibold text-white hover:bg-primary-hover"
+                  className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-sm)] bg-primary px-5 text-sm font-semibold text-canvas hover:bg-primary-hover shadow-soft transition-all"
                 >
                   View My Events
                 </Link>
                 <Link
                   to="/discover"
-                  className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-sm)] border border-line bg-surface px-5 text-sm font-semibold text-ink hover:bg-canvas"
+                  className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-sm)] border border-line bg-[var(--color-surface-hover)] px-5 text-sm font-semibold text-ink hover:border-primary/50 transition-colors"
                 >
                   Discover Caterers
                 </Link>
@@ -181,10 +181,10 @@ export function EnquiriesListPage() {
         ) : (
           <div>
             {/* Desktop Table (≥ 768px) */}
-            <div className="hidden md:block overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface shadow-card">
+            <div className="hidden md:block overflow-hidden rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] shadow-card">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-line bg-canvas/70 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                  <tr className="border-b border-line bg-[var(--color-surface)] text-xs font-semibold uppercase tracking-wider text-ink-muted">
                     <th scope="col" className="py-3.5 px-6">
                       {isCaterer ? 'Customer' : 'Caterer'}
                     </th>
@@ -199,14 +199,14 @@ export function EnquiriesListPage() {
                   {filteredEnquiries.map((item) => (
                     <tr
                       key={item.id}
-                      className="hover:bg-primary-50/20 transition-colors"
+                      className="hover:bg-primary-50/15 transition-colors"
                     >
                       <td className="py-4 px-6 font-semibold text-ink">
                         <Link
                           to={`/enquiries/${item.id}`}
                           className="hover:text-primary transition-colors"
                         >
-                          {isCaterer ? item.customerName : item.catererBusinessName}
+                          {isCaterer ? stripDemo(item.customerName) : stripDemo(item.catererBusinessName)}
                         </Link>
                         <span className="block text-xs font-normal text-ink-muted">
                           Enquiry #{item.id}
@@ -245,21 +245,21 @@ export function EnquiriesListPage() {
               {filteredEnquiries.map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-[var(--radius-md)] border border-line bg-surface p-5 shadow-card space-y-3"
+                  className="rounded-[var(--radius-md)] border border-line bg-[var(--color-surface-raised)] p-5 shadow-card space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <span className="text-xs text-ink-muted">Enquiry #{item.id}</span>
                       <h3 className="font-semibold text-base text-ink mt-0.5">
                         <Link to={`/enquiries/${item.id}`} className="hover:text-primary">
-                          {isCaterer ? item.customerName : item.catererBusinessName}
+                          {isCaterer ? stripDemo(item.customerName) : stripDemo(item.catererBusinessName)}
                         </Link>
                       </h3>
                     </div>
                     <StatusBadge status={item.status} />
                   </div>
 
-                  <div className="text-xs text-ink-muted space-y-1 bg-canvas/60 p-3 rounded-[var(--radius-sm)] border border-line/60">
+                  <div className="text-xs text-ink-muted space-y-1 bg-[var(--color-surface)] p-3 rounded-[var(--radius-sm)] border border-line/60">
                     <p className="font-medium text-ink">
                       {item.event.eventType} — {item.event.guestCount} guests
                     </p>
@@ -269,7 +269,7 @@ export function EnquiriesListPage() {
                   <div className="pt-2 flex justify-end">
                     <Link
                       to={`/enquiries/${item.id}`}
-                      className="inline-flex min-h-10 items-center justify-center rounded-[var(--radius-sm)] bg-primary px-4 text-xs font-semibold text-white hover:bg-primary-hover"
+                      className="inline-flex min-h-10 items-center justify-center rounded-[var(--radius-sm)] bg-primary px-4 text-xs font-semibold text-canvas hover:bg-primary-hover shadow-soft transition-all"
                     >
                       View Details &rarr;
                     </Link>

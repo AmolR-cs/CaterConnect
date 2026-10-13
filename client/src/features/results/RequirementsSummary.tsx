@@ -40,7 +40,7 @@ export function RequirementsSummary({ event }: { event: EventDto }) {
   return (
     <section
       aria-label="Your requirements"
-      className="rounded-[var(--radius-lg)] border border-line bg-surface p-5 shadow-card sm:p-6"
+      className="rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] p-5 shadow-card sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="font-display text-lg font-semibold text-ink">Your requirements</h2>

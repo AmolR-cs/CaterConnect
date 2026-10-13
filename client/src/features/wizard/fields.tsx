@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 
 const inputClasses =
-  'h-11 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3.5 text-[15px] text-ink transition-colors placeholder:text-ink-muted/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 aria-[invalid=true]:border-danger';
+  'h-11 w-full rounded-[var(--radius-sm)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-3.5 text-[15px] text-ink transition-colors placeholder:text-ink-muted/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 aria-[invalid=true]:border-danger';
 const textAreaClasses =
-  'min-h-28 w-full resize-y rounded-[var(--radius-sm)] border border-line bg-surface px-3.5 py-3 text-[15px] text-ink transition-colors placeholder:text-ink-muted/60 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 aria-[invalid=true]:border-danger';
+  'min-h-28 w-full resize-y rounded-[var(--radius-sm)] border border-[var(--color-input-border)] bg-[var(--color-surface)] px-3.5 py-3 text-[15px] text-ink transition-colors placeholder:text-ink-muted/50 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25 aria-[invalid=true]:border-danger';
 const labelClasses = 'mb-1.5 block text-sm font-medium text-ink';
 const fieldErrorClasses = 'mt-1.5 text-sm text-danger';
 const hintClasses = 'mt-1.5 text-sm text-ink-muted';

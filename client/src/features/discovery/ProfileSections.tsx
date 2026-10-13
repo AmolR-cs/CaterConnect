@@ -7,7 +7,7 @@ import { buttonClasses } from '../../components/ui/buttonStyles';
 import { useAuth } from '../../lib/auth';
 import { SendEnquiryModal } from '../workflow/SendEnquiryModal';
 import type { CatererDetail, CatererPackage } from './api';
-import { NOT_LISTED, formatLeadTime, formatPriceRange } from './format';
+import { NOT_LISTED, formatLeadTime, formatPriceRange, stripDemo } from './format';
 
 /** Key facts — capacity, indicative pricing, and the lead time the caterer published. */
 export function ProfileFacts({ caterer }: { caterer: CatererDetail }) {
@@ -32,12 +32,19 @@ export function ProfileFacts({ caterer }: { caterer: CatererDetail }) {
   return (
     <section aria-label="Key facts" className="mt-6 grid gap-4 sm:grid-cols-3">
       {facts.map(({ icon: Icon, label, value }) => (
-        <div key={label} className="rounded-[var(--radius-md)] border border-line bg-surface p-4">
+        <div
+          key={label}
+          className="rounded-[var(--radius-md)] p-4"
+          style={{
+            backgroundColor: 'var(--color-surface-raised)',
+            border: '1px solid var(--color-line)',
+          }}
+        >
           <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">
             <Icon size={16} strokeWidth={1.75} aria-hidden className="text-primary" />
             {label}
           </p>
-          <p className="mt-1.5 font-medium text-ink">{value}</p>
+          <p className="mt-1.5 font-medium" style={{ color: 'var(--color-ink)' }}>{value}</p>
         </div>
       ))}
     </section>
@@ -77,23 +84,36 @@ export function ProfilePackages({ packages }: { packages: CatererPackage[] }) {
 
   return (
     <section aria-labelledby="packages-heading" className="mt-6">
-      <h2 id="packages-heading" className="font-display text-xl font-semibold text-ink">
+      <h2
+        id="packages-heading"
+        className="font-display text-xl font-semibold"
+        style={{ color: 'var(--color-ink)' }}
+      >
         Packages
       </h2>
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {packages.map((pkg) => (
           <article
             key={pkg.name}
-            className="rounded-[var(--radius-lg)] border border-line bg-surface p-5 shadow-card"
+            className="rounded-[var(--radius-lg)] p-5 shadow-card"
+            style={{
+              backgroundColor: 'var(--color-surface-raised)',
+              border: '1px solid var(--color-line)',
+            }}
           >
             <div className="flex items-baseline justify-between gap-2">
-              <h3 className="font-display text-lg font-semibold text-ink">{pkg.name}</h3>
+              <h3
+                className="font-display text-lg font-semibold"
+                style={{ color: 'var(--color-ink)' }}
+              >
+                {pkg.name}
+              </h3>
               {pkg.pricePerPlate != null && (
                 <p className="text-sm font-semibold text-primary">₹{pkg.pricePerPlate}/plate</p>
               )}
             </div>
             {pkg.highlights && pkg.highlights.length > 0 && (
-              <ul className="mt-3 space-y-1.5 text-sm text-ink-muted">
+              <ul className="mt-3 space-y-1.5 text-sm" style={{ color: 'var(--color-ink-muted)' }}>
                 {pkg.highlights.map((highlight) => (
                   <li key={highlight} className="flex gap-2">
                     <span aria-hidden className="mt-2 h-1 w-1 shrink-0 rounded-full bg-primary" />
@@ -133,13 +153,21 @@ export function ProfileCta({
   return (
     <section
       aria-labelledby="enquiry-heading"
-      className="mt-8 flex flex-col items-start justify-between gap-4 rounded-[var(--radius-lg)] border border-line bg-primary-50 p-6 sm:flex-row sm:items-center sm:p-8"
+      className="mt-8 flex flex-col items-start justify-between gap-4 rounded-[var(--radius-lg)] p-6 sm:flex-row sm:items-center sm:p-8"
+      style={{
+        backgroundColor: 'var(--color-primary-50)',
+        border: '1px solid var(--color-line)',
+      }}
     >
       <div>
-        <h2 id="enquiry-heading" className="font-display text-xl font-semibold text-ink">
-          Interested in {businessName}?
+        <h2
+          id="enquiry-heading"
+          className="font-display text-xl font-semibold"
+          style={{ color: 'var(--color-ink)' }}
+        >
+          Interested in {stripDemo(businessName)}?
         </h2>
-        <p className="mt-1 max-w-lg text-sm text-ink-muted">
+        <p className="mt-1 max-w-lg text-sm" style={{ color: 'var(--color-ink-muted)' }}>
           {signedIn
             ? 'Connect with this caterer to get a customized proposal for your event, discuss menu specifics, and confirm pricing.'
             : 'Sign in to tell us about your event — we will match you with this caterer and others that fit your date, guest count, and budget.'}
@@ -186,10 +214,20 @@ export function ProfileCta({
 /** Header identity block: name, tagline, home city and cuisines. */
 export function ProfileHeader({ caterer }: { caterer: CatererDetail }) {
   return (
-    <header className="mt-4 rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-card sm:p-8">
+    <header
+      className="mt-4 rounded-[var(--radius-lg)] p-6 shadow-card sm:p-8"
+      style={{
+        backgroundColor: 'var(--color-surface-raised)',
+        border: '1px solid var(--color-line)',
+      }}
+    >
       <p className="eyebrow">Caterer profile</p>
-      <h1 className="heading-display mt-2 text-3xl sm:text-4xl">{caterer.businessName}</h1>
-      {caterer.tagline && <p className="mt-2 text-lg text-ink-muted">{caterer.tagline}</p>}
+      <h1 className="heading-display mt-2 text-3xl sm:text-4xl">{stripDemo(caterer.businessName)}</h1>
+      {caterer.tagline && (
+        <p className="mt-2 text-lg" style={{ color: 'var(--color-ink-muted)' }}>
+          {caterer.tagline}
+        </p>
+      )}
 
       <ul className="mt-4 flex flex-wrap gap-1.5">
         <li>

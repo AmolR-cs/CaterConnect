@@ -4,19 +4,34 @@ import { BrandMark } from './BrandMark';
 
 export function Footer() {
   return (
-    <footer className="border-t border-line bg-surface">
-      <div className="container-app grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+    <footer
+      className="border-t"
+      style={{
+        borderColor: 'var(--color-line)',
+        backgroundColor: 'var(--color-canvas)',
+      }}
+    >
+      <div className="container-app grid gap-10 py-12 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        {/* Brand column */}
         <div>
           <div className="flex items-center gap-2.5">
             <BrandMark size={24} />
-            <span className="font-display text-lg font-semibold tracking-tight">
-              Cater<span className="text-primary">Connect</span>
+            <span
+              className="font-display text-lg font-semibold tracking-tight"
+              style={{ color: 'var(--color-ink)' }}
+            >
+              Cater<span style={{ color: 'var(--color-primary)' }}>Connect</span>
             </span>
           </div>
-          <p className="mt-3 max-w-xs text-sm text-ink-muted">
-            Discover catering services that match your event, guest count, cuisine, location, and
-            budget — all in one place.
+          <p className="mt-4 max-w-xs text-sm leading-relaxed" style={{ color: 'var(--color-ink-muted)' }}>
+            Intelligent catering discovery — match your event, guest count, cuisine,
+            location, and budget in one place.
           </p>
+          {/* Gold accent line */}
+          <span
+            className="mt-5 block h-px w-12 rounded"
+            style={{ background: 'linear-gradient(90deg, var(--color-primary), transparent)' }}
+          />
         </div>
 
         <FooterColumn
@@ -29,7 +44,10 @@ export function Footer() {
         />
         <FooterColumn
           title="For Caterers"
-          links={[{ to: '/register', label: 'Join as a Caterer' }, { to: '/signin', label: 'Business Sign In' }]}
+          links={[
+            { to: '/register', label: 'Join as a Caterer' },
+            { to: '/signin', label: 'Business Sign In' },
+          ]}
         />
         <FooterColumn
           title="Platform"
@@ -40,10 +58,13 @@ export function Footer() {
         />
       </div>
 
-      <div className="border-t border-line">
-        <div className="container-app flex flex-col gap-2 py-5 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-          <span>© {new Date().getFullYear()} CaterConnect — academic mini-project.</span>
-          <span>Demonstration data on this platform is labeled “Demo”.</span>
+      <div className="border-t" style={{ borderColor: 'var(--color-line)' }}>
+        <div
+          className="container-app flex flex-col gap-2 py-5 text-xs sm:flex-row sm:items-center sm:justify-between"
+          style={{ color: 'var(--color-ink-faint)' }}
+        >
+          <span>© {new Date().getFullYear()} CaterConnect — academic demonstration project.</span>
+          <span>Caterer data shown here is for demonstration purposes only.</span>
         </div>
       </div>
     </footer>
@@ -53,11 +74,26 @@ export function Footer() {
 function FooterColumn({ title, links }: { title: string; links: { to: string; label: string }[] }) {
   return (
     <nav aria-label={title}>
-      <h2 className="text-sm font-semibold">{title}</h2>
-      <ul className="mt-3 space-y-2">
+      <h2
+        className="text-xs font-semibold uppercase tracking-widest"
+        style={{ color: 'var(--color-ink-muted)' }}
+      >
+        {title}
+      </h2>
+      <ul className="mt-4 space-y-2.5">
         {links.map((link) => (
           <li key={link.label}>
-            <Link to={link.to} className="text-sm text-ink-muted transition-colors hover:text-primary">
+            <Link
+              to={link.to}
+              className="text-sm transition-colors"
+              style={{ color: 'var(--color-ink-muted)' }}
+              onMouseEnter={(e) =>
+                ((e.currentTarget as HTMLAnchorElement).style.color = 'var(--color-primary)')
+              }
+              onMouseLeave={(e) =>
+                ((e.currentTarget as HTMLAnchorElement).style.color = 'var(--color-ink-muted)')
+              }
+            >
               {link.label}
             </Link>
           </li>

@@ -97,27 +97,30 @@ export function CancelAgreementModal({
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
     >
       <div
-        className="fixed inset-0 bg-[#17243A]/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
         onClick={onClose}
         aria-hidden
       />
 
       <div
         ref={panelRef}
-        className="relative z-10 w-full max-w-md rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-pop sm:p-8"
+        className="relative z-10 w-full max-w-md rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] p-6 shadow-pop sm:p-8"
       >
         <button
           ref={closeButtonRef}
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-5 right-5 inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-canvas hover:text-ink focus-visible:outline-2 focus-visible:outline-primary"
+          className="absolute top-5 right-5 inline-flex h-9 w-9 items-center justify-center rounded-full text-ink-muted transition-colors hover:bg-[var(--color-surface-hover)] hover:text-ink focus-visible:outline-2 focus-visible:outline-primary"
         >
           <X size={18} strokeWidth={2} />
         </button>
 
         <div className="flex items-start gap-3 mb-4">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-danger-50 text-danger">
+          <div
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+            style={{ backgroundColor: 'var(--color-danger-50)', color: 'var(--color-danger)' }}
+          >
             <AlertTriangle size={20} strokeWidth={2} />
           </div>
           <div>
@@ -138,7 +141,12 @@ export function CancelAgreementModal({
         {errorMessage && (
           <div
             role="alert"
-            className="mb-4 rounded-[var(--radius-sm)] border border-danger-50 bg-danger-50 p-3 text-sm text-danger"
+            className="mb-4 rounded-[var(--radius-sm)] p-3 text-sm"
+            style={{
+              backgroundColor: 'var(--color-danger-50)',
+              color: 'var(--color-danger)',
+              border: '1px solid rgba(224, 82, 82, 0.3)',
+            }}
           >
             {errorMessage}
           </div>
@@ -160,7 +168,7 @@ export function CancelAgreementModal({
               placeholder="e.g. Event venue unavailable, schedule conflict, budget adjusted…"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full rounded-[var(--radius-sm)] border border-line bg-surface p-3 text-sm text-ink placeholder:text-ink-muted/50 focus:border-primary focus:outline-none"
+              className="w-full rounded-[var(--radius-sm)] border border-[var(--color-input-border)] bg-[var(--color-surface)] p-3 text-sm text-ink placeholder:text-ink-muted/50 focus:border-primary focus:outline-none transition-colors"
             />
           </div>
 

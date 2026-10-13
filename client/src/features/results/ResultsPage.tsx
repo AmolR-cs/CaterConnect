@@ -107,11 +107,19 @@ export function ResultsPage() {
   const selectedItems = result.results.filter((item) => selectedIds.includes(item.catererId));
 
   return (
-    <div className="container-app py-10 sm:py-12">
+    <div
+      className="container-app py-10 sm:py-12"
+      style={{ backgroundColor: 'var(--color-bg)' }}
+    >
       <header className="max-w-2xl">
         <p className="eyebrow">Recommended caterers</p>
-        <h1 className="heading-display mt-2 text-3xl sm:text-4xl">Your matches</h1>
-        <p className="mt-3 text-ink-muted">
+        <h1
+          className="heading-display mt-2 text-3xl sm:text-4xl"
+          style={{ color: 'var(--color-ink)' }}
+        >
+          Your matches
+        </h1>
+        <p className="mt-3" style={{ color: 'var(--color-ink-muted)' }}>
           Ranked by how well each caterer's profile fits your requirements. Match scores express
           relevance — they are not ratings or a guarantee of availability.
         </p>

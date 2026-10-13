@@ -16,8 +16,11 @@ export function StatusCard({
   children?: ReactNode;
 }) {
   return (
-    <div className="rounded-[var(--radius-lg)] border border-line bg-surface px-6 py-16 text-center shadow-card">
-      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 text-primary">
+    <div className="rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] px-6 py-16 text-center shadow-card">
+      <span
+        className="mx-auto flex h-12 w-12 items-center justify-center rounded-full"
+        style={{ backgroundColor: 'rgba(214,173,101,0.1)', color: 'var(--color-primary)' }}
+      >
         {icon}
       </span>
       <h2 className="mt-4 font-display text-xl font-semibold text-ink">{title}</h2>
@@ -35,19 +38,19 @@ export function ResultsLoading() {
       <div role="status" aria-label="Loading recommendations">
         <p className="sr-only">Loading recommendations…</p>
         <div aria-hidden>
-          <div className="h-3 w-32 rounded bg-canvas" />
-          <div className="mt-3 h-8 w-64 rounded bg-canvas" />
+          <div className="h-3 w-32 rounded bg-[var(--color-surface-hover)]" />
+          <div className="mt-3 h-8 w-64 rounded bg-[var(--color-surface-hover)]" />
         </div>
         <div className="mt-8 grid gap-6 lg:grid-cols-2" aria-hidden>
           {[0, 1].map((index) => (
             <div
               key={index}
-              className="animate-pulse rounded-[var(--radius-lg)] border border-line bg-surface p-5"
+              className="animate-pulse rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] p-5"
             >
-              <div className="h-40 rounded-[var(--radius-md)] bg-canvas" />
-              <div className="mt-4 h-5 w-3/4 rounded bg-canvas" />
-              <div className="mt-2 h-4 w-1/2 rounded bg-canvas" />
-              <div className="mt-4 h-4 w-2/3 rounded bg-canvas" />
+              <div className="h-40 rounded-[var(--radius-md)] bg-[var(--color-surface-hover)]" />
+              <div className="mt-4 h-5 w-3/4 rounded bg-[var(--color-surface-hover)]" />
+              <div className="mt-2 h-4 w-1/2 rounded bg-[var(--color-surface-hover)]" />
+              <div className="mt-4 h-4 w-2/3 rounded bg-[var(--color-surface-hover)]" />
             </div>
           ))}
         </div>

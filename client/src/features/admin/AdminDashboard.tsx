@@ -32,6 +32,7 @@ import {
   updateUserStatus,
 } from '../../lib/admin';
 import { useAuth } from '../../lib/auth';
+import { stripDemo } from '../../lib/format';
 
 type QueueTab = 'PENDING_REVIEW' | 'APPROVED' | 'SUSPENDED' | 'ALL';
 type ViewSection = 'moderation' | 'users';
@@ -139,7 +140,7 @@ export function AdminDashboard() {
     setActionError(null);
     try {
       await suspendCaterer(suspendDialogCaterer.userId, suspendReason.trim() || undefined);
-      setActionSuccess(`Caterer "${suspendDialogCaterer.businessName}" suspended.`);
+      setActionSuccess(`Caterer "${stripDemo(suspendDialogCaterer.businessName)}" suspended.`);
       setSuspendDialogCaterer(null);
       setSuspendReason('');
       if (detailModal && detailModal.userId === suspendDialogCaterer.userId) {
@@ -174,7 +175,7 @@ export function AdminDashboard() {
     const nextStatus = userItem.status === 'ACTIVE' ? 'DEACTIVATED' : 'ACTIVE';
     const actionLabel = nextStatus === 'DEACTIVATED' ? 'deactivate' : 'activate';
 
-    if (!window.confirm(`Are you sure you want to ${actionLabel} account for ${userItem.fullName}?`)) {
+    if (!window.confirm(`Are you sure you want to ${actionLabel} account for ${stripDemo(userItem.fullName)}?`)) {
       return;
     }
 
@@ -192,7 +193,7 @@ export function AdminDashboard() {
   };
 
   return (
-    <div className="container-app py-10 sm:py-12 space-y-8">
+    <div className="container-app py-10 sm:py-12 space-y-8" style={{ backgroundColor: 'var(--color-bg)' }}>
       {/* Header */}
       <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -200,22 +201,22 @@ export function AdminDashboard() {
             <Shield className="text-primary" size={18} />
             <span className="eyebrow">Platform Administration</span>
           </div>
-          <h1 className="heading-display mt-1 text-3xl sm:text-4xl">
+          <h1 className="heading-display mt-1 text-3xl sm:text-4xl text-ink">
             Moderation & System Management
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Logged in as Administrator <strong className="text-ink">{user?.fullName}</strong>. Review business listings and account statuses.
+            Logged in as Administrator <strong className="text-ink">{stripDemo(user?.fullName)}</strong>. Review business listings and account statuses.
           </p>
         </div>
 
         {/* Section Switcher */}
-        <div className="flex rounded-[var(--radius-sm)] border border-line bg-surface p-1 shadow-card">
+        <div className="flex rounded-[var(--radius-sm)] border border-line bg-[var(--color-surface-raised)] p-1 shadow-card">
           <button
             type="button"
             onClick={() => setSection('moderation')}
             className={`min-h-9 rounded-[var(--radius-sm)] px-4 text-xs font-semibold transition-colors ${
               section === 'moderation'
-                ? 'bg-primary text-white'
+                ? 'bg-primary text-canvas'
                 : 'text-ink-muted hover:text-ink'
             }`}
           >
@@ -226,7 +227,7 @@ export function AdminDashboard() {
             onClick={() => setSection('users')}
             className={`min-h-9 rounded-[var(--radius-sm)] px-4 text-xs font-semibold transition-colors ${
               section === 'users'
-                ? 'bg-primary text-white'
+                ? 'bg-primary text-canvas'
                 : 'text-ink-muted hover:text-ink'
             }`}
           >
@@ -289,7 +290,7 @@ export function AdminDashboard() {
       {/* Platform Activity Metric Cards */}
       {stats && (
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-          <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4 shadow-card">
+          <div className="rounded-[var(--radius-md)] border border-line bg-[var(--color-surface-raised)] p-4 shadow-card">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted block">
               Registered Users
             </span>
@@ -301,7 +302,7 @@ export function AdminDashboard() {
             </p>
           </div>
 
-          <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4 shadow-card">
+          <div className="rounded-[var(--radius-md)] border border-line bg-[var(--color-surface-raised)] p-4 shadow-card">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted block">
               Events Planned
             </span>
@@ -313,7 +314,7 @@ export function AdminDashboard() {
             </p>
           </div>
 
-          <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4 shadow-card">
+          <div className="rounded-[var(--radius-md)] border border-line bg-[var(--color-surface-raised)] p-4 shadow-card">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted block">
               Enquiries
             </span>
@@ -325,7 +326,7 @@ export function AdminDashboard() {
             </p>
           </div>
 
-          <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4 shadow-card">
+          <div className="rounded-[var(--radius-md)] border border-line bg-[var(--color-surface-raised)] p-4 shadow-card">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted block">
               Quotations
             </span>
@@ -337,11 +338,11 @@ export function AdminDashboard() {
             </p>
           </div>
 
-          <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4 shadow-card">
+          <div className="rounded-[var(--radius-md)] border border-line bg-[var(--color-surface-raised)] p-4 shadow-card">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted block">
               Agreements
             </span>
-            <div className="mt-1 text-2xl font-bold font-display text-secondary-600">
+            <div className="mt-1 text-2xl font-bold font-display text-secondary">
               {stats.agreements.accepted}
             </div>
             <p className="mt-1 text-[11px] text-ink-muted">
@@ -349,11 +350,11 @@ export function AdminDashboard() {
             </p>
           </div>
 
-          <div className="rounded-[var(--radius-md)] border border-line bg-surface p-4 shadow-card">
+          <div className="rounded-[var(--radius-md)] border border-line bg-[var(--color-surface-raised)] p-4 shadow-card">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted block">
               Pending Review
             </span>
-            <div className="mt-1 text-2xl font-bold font-display text-accent-600">
+            <div className="mt-1 text-2xl font-bold font-display text-primary">
               {stats.catererModeration.pendingReview}
             </div>
             <p className="mt-1 text-[11px] text-ink-muted">
@@ -376,8 +377,8 @@ export function AdminDashboard() {
                 onClick={() => setQueueTab('PENDING_REVIEW')}
                 className={`min-h-9 rounded-[var(--radius-sm)] px-3.5 text-xs font-semibold transition-colors flex items-center gap-1.5 ${
                   queueTab === 'PENDING_REVIEW'
-                    ? 'bg-accent-600 text-white'
-                    : 'bg-canvas text-ink-muted hover:text-ink'
+                    ? 'bg-primary/20 text-primary border border-primary/40'
+                    : 'bg-[var(--color-surface-hover)] text-ink-muted hover:text-ink'
                 }`}
               >
                 <AlertTriangle size={14} />
@@ -390,8 +391,8 @@ export function AdminDashboard() {
                 onClick={() => setQueueTab('APPROVED')}
                 className={`min-h-9 rounded-[var(--radius-sm)] px-3.5 text-xs font-semibold transition-colors flex items-center gap-1.5 ${
                   queueTab === 'APPROVED'
-                    ? 'bg-secondary-600 text-white'
-                    : 'bg-canvas text-ink-muted hover:text-ink'
+                    ? 'bg-secondary-50 text-secondary border border-secondary/40'
+                    : 'bg-[var(--color-surface-hover)] text-ink-muted hover:text-ink'
                 }`}
               >
                 <ShieldCheck size={14} />
@@ -404,8 +405,8 @@ export function AdminDashboard() {
                 onClick={() => setQueueTab('SUSPENDED')}
                 className={`min-h-9 rounded-[var(--radius-sm)] px-3.5 text-xs font-semibold transition-colors flex items-center gap-1.5 ${
                   queueTab === 'SUSPENDED'
-                    ? 'bg-danger text-white'
-                    : 'bg-canvas text-ink-muted hover:text-ink'
+                    ? 'bg-danger-50 text-danger border border-danger/40'
+                    : 'bg-[var(--color-surface-hover)] text-ink-muted hover:text-ink'
                 }`}
               >
                 <ShieldAlert size={14} />
@@ -418,8 +419,8 @@ export function AdminDashboard() {
                 onClick={() => setQueueTab('ALL')}
                 className={`min-h-9 rounded-[var(--radius-sm)] px-3.5 text-xs font-semibold transition-colors ${
                   queueTab === 'ALL'
-                    ? 'bg-primary text-white'
-                    : 'bg-canvas text-ink-muted hover:text-ink'
+                    ? 'bg-primary text-canvas'
+                    : 'bg-[var(--color-surface-hover)] text-ink-muted hover:text-ink'
                 }`}
               >
                 All Profiles
@@ -448,20 +449,20 @@ export function AdminDashboard() {
               {caterers.map((caterer) => (
                 <article
                   key={caterer.userId}
-                  className="rounded-[var(--radius-md)] border border-line bg-surface p-5 shadow-card hover:border-line-strong transition-colors"
+                  className="rounded-[var(--radius-md)] border border-line bg-[var(--color-surface-raised)] p-5 shadow-card hover:border-line-strong transition-colors"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                     <div className="space-y-1.5 min-w-0">
                       <div className="flex items-center gap-2">
                         <h3 className="font-display text-base font-semibold text-ink">
-                          {caterer.businessName}
+                          {stripDemo(caterer.businessName)}
                         </h3>
                         <span
                           className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                             caterer.moderationStatus === 'APPROVED'
-                              ? 'bg-secondary-50 text-secondary-600'
+                              ? 'bg-secondary-50 text-secondary'
                               : caterer.moderationStatus === 'PENDING_REVIEW'
-                              ? 'bg-accent-50 text-accent-600'
+                              ? 'bg-primary/20 text-primary'
                               : 'bg-danger-50 text-danger'
                           }`}
                         >
@@ -470,7 +471,7 @@ export function AdminDashboard() {
                       </div>
 
                       <p className="text-xs text-ink-muted">
-                        Owner: <strong>{caterer.ownerName}</strong> ({caterer.ownerEmail}) • {caterer.baseCity}
+                        Owner: <strong>{stripDemo(caterer.ownerName)}</strong> ({caterer.ownerEmail}) • {caterer.baseCity}
                       </p>
 
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink-muted pt-1">
@@ -551,11 +552,11 @@ export function AdminDashboard() {
       {/* SECTION 2: User Account Management */}
       {section === 'users' && (
         <section className="space-y-4">
-          <div className="rounded-[var(--radius-lg)] border border-line bg-surface shadow-card overflow-hidden">
+          <div className="rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] shadow-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-line bg-canvas/70 text-xs font-semibold uppercase tracking-wider text-ink-muted">
+                  <tr className="border-b border-line bg-[var(--color-surface)] text-xs font-semibold uppercase tracking-wider text-ink-muted">
                     <th className="py-3 px-5">User</th>
                     <th className="py-3 px-4">Role</th>
                     <th className="py-3 px-4">Status</th>
@@ -565,9 +566,9 @@ export function AdminDashboard() {
                 </thead>
                 <tbody className="divide-y divide-line">
                   {users.map((item) => (
-                    <tr key={item.id} className="hover:bg-primary-50/15">
+                    <tr key={item.id} className="hover:bg-primary-50/15 transition-colors">
                       <td className="py-3.5 px-5">
-                        <span className="font-semibold text-ink block">{item.fullName}</span>
+                        <span className="font-semibold text-ink block">{stripDemo(item.fullName)}</span>
                         <span className="text-xs text-ink-muted">{item.email}</span>
                       </td>
                       <td className="py-3.5 px-4 font-mono text-xs">
@@ -624,9 +625,9 @@ export function AdminDashboard() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="detail-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
         >
-          <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-modal">
+          <div className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] p-6 shadow-modal">
             <div className="flex items-center justify-between border-b border-line pb-4">
               <h2 id="detail-modal-title" className="font-display text-xl font-semibold text-ink">
                 Caterer Profile & Review Audit
@@ -637,7 +638,7 @@ export function AdminDashboard() {
                   setSelectedCatererId(null);
                   setDetailModal(null);
                 }}
-                className="text-ink-muted hover:text-ink"
+                className="text-ink-muted hover:text-ink transition-colors"
                 aria-label="Close dialog"
               >
                 <X size={20} />
@@ -653,7 +654,7 @@ export function AdminDashboard() {
               <div className="mt-4 space-y-5 text-sm">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-bold text-ink">{detailModal.businessName}</h3>
+                    <h3 className="text-lg font-bold text-ink">{stripDemo(detailModal.businessName)}</h3>
                     <span
                       className={`inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold ${
                         detailModal.moderationStatus === 'APPROVED'
@@ -672,7 +673,7 @@ export function AdminDashboard() {
                 </div>
 
                 <div className="rounded-[var(--radius-sm)] border border-line bg-canvas/50 p-3 text-xs space-y-1">
-                  <p><strong>Owner:</strong> {detailModal.ownerName} ({detailModal.ownerEmail})</p>
+                  <p><strong>Owner:</strong> {stripDemo(detailModal.ownerName)} ({detailModal.ownerEmail})</p>
                   <p><strong>Phone:</strong> {detailModal.ownerPhone || 'Not provided'}</p>
                   <p><strong>Base City:</strong> {detailModal.baseCity}</p>
                   <p><strong>Service Areas:</strong> {detailModal.serviceAreas.join(', ') || 'None'}</p>
@@ -686,7 +687,7 @@ export function AdminDashboard() {
                     <strong className="text-xs font-semibold uppercase text-ink-muted block mb-1">
                       Business Introduction
                     </strong>
-                    <p className="text-xs text-ink leading-relaxed bg-surface p-3 rounded border border-line">
+                    <p className="text-xs text-ink leading-relaxed bg-[var(--color-surface)] p-3 rounded border border-line">
                       {detailModal.intro}
                     </p>
                   </div>
@@ -719,7 +720,7 @@ export function AdminDashboard() {
                             </span>
                           </div>
                           <p className="text-ink-muted text-[11px] mt-0.5">
-                            By admin: {item.actorName ?? 'System'}
+                            By admin: {stripDemo(item.actorName ?? 'System')}
                           </p>
                           {item.reason && (
                             <p className="mt-1 text-primary text-[11px]">
@@ -763,9 +764,9 @@ export function AdminDashboard() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="suspend-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/40 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
         >
-          <div className="w-full max-w-md rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-modal">
+          <div className="w-full max-w-md rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] p-6 shadow-modal">
             <h2 id="suspend-dialog-title" className="font-display text-lg font-semibold text-danger flex items-center gap-2">
               <AlertTriangle size={18} />
               {suspendDialogCaterer.moderationStatus === 'PENDING_REVIEW'
@@ -773,7 +774,7 @@ export function AdminDashboard() {
                 : 'Suspend Caterer Profile'}
             </h2>
             <p className="text-xs text-ink-muted mt-1">
-              You are modifying moderation for <strong>{suspendDialogCaterer.businessName}</strong>. This profile will be hidden from public discovery.
+              You are modifying moderation for <strong>{stripDemo(suspendDialogCaterer.businessName)}</strong>. This profile will be hidden from public discovery.
             </p>
 
             <form
@@ -793,7 +794,7 @@ export function AdminDashboard() {
                   value={suspendReason}
                   onChange={(e) => setSuspendReason(e.target.value)}
                   placeholder="e.g. Missing business license documentation, policy non-compliance"
-                  className="w-full rounded-[var(--radius-sm)] border border-line bg-surface p-2.5 text-xs text-ink focus:border-primary focus:outline-none"
+                  className="w-full rounded-[var(--radius-sm)] border border-line bg-[var(--color-surface)] p-2.5 text-xs text-ink placeholder:text-ink-muted/50 focus:border-primary focus:outline-none"
                 />
               </div>
 

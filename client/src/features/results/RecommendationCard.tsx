@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import type { RecommendationItem } from '../../lib/events';
+import { stripDemo } from '../../lib/format';
 import { FactorBreakdown } from './FactorBreakdown';
 import { MatchBadge } from './MatchBadge';
 import { MatchReasons } from './MatchReasons';
@@ -37,37 +38,59 @@ export function RecommendationCard({
   const compareId = `compare-caterer-${item.catererId}`;
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] border border-line bg-surface shadow-card transition-shadow duration-200 [transition-timing-function:var(--ease-brand)] hover:shadow-pop">
+    <article
+      className="flex h-full flex-col overflow-hidden rounded-[var(--radius-lg)] shadow-card card-interactive"
+      style={{
+        backgroundColor: 'var(--color-surface-raised)',
+        border: '1px solid var(--color-line)',
+      }}
+    >
       {showImage ? (
         <img
           src={item.imagePath ?? ''}
           alt=""
-          className="h-40 w-full object-cover"
+          className="h-48 w-full object-cover"
           loading="lazy"
           onError={() => setImageFailed(true)}
         />
       ) : (
         <div
-          className="flex h-40 w-full items-center justify-center bg-gradient-to-br from-primary-50 via-surface to-secondary-50"
+          className="flex h-48 w-full items-center justify-center"
           aria-hidden
+          style={{
+            background:
+              'linear-gradient(135deg, rgba(214,173,101,0.08) 0%, rgba(91,155,213,0.05) 100%)',
+          }}
         >
-          <UtensilsCrossed className="text-primary/40" size={40} strokeWidth={1.75} />
+          <UtensilsCrossed
+            size={40}
+            strokeWidth={1.75}
+            style={{ color: 'rgba(214,173,101,0.3)' }}
+          />
         </div>
       )}
 
       <div className="flex flex-1 flex-col gap-4 p-5">
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h3 className="font-display text-lg font-semibold text-ink">
+            <h3
+              className="font-display text-lg font-semibold"
+              style={{ color: 'var(--color-ink)' }}
+            >
               <Link
                 to={`/caterers/${item.catererId}`}
                 className="rounded-[var(--radius-sm)] transition-colors hover:text-primary"
               >
-                {item.businessName}
+                {stripDemo(item.businessName)}
               </Link>
             </h3>
             {item.tagline && (
-              <p className="mt-1 line-clamp-2 text-sm text-ink-muted">{item.tagline}</p>
+              <p
+                className="mt-1 line-clamp-2 text-sm"
+                style={{ color: 'var(--color-ink-muted)' }}
+              >
+                {item.tagline}
+              </p>
             )}
           </div>
           <MatchBadge score={item.score} />
@@ -89,8 +112,17 @@ export function RecommendationCard({
         )}
 
         {item.reasons.length > 0 && (
-          <div className="rounded-[var(--radius-sm)] border border-line bg-canvas/70 p-3.5">
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
+          <div
+            className="rounded-[var(--radius-sm)] p-3.5"
+            style={{
+              border: '1px solid var(--color-line)',
+              backgroundColor: 'rgba(214,173,101,0.04)',
+            }}
+          >
+            <h4
+              className="text-xs font-semibold uppercase tracking-wide"
+              style={{ color: 'var(--color-ink-muted)' }}
+            >
               Why this match
             </h4>
             <div className="mt-2">
@@ -110,7 +142,7 @@ export function RecommendationCard({
                 variant="primary"
                 size="sm"
                 onClick={() => onSendEnquiry(item)}
-                aria-label={`Send enquiry to ${item.businessName}`}
+                aria-label={`Send enquiry to ${stripDemo(item.businessName)}`}
               >
                 Send Enquiry
               </Button>
@@ -118,7 +150,7 @@ export function RecommendationCard({
             <Link
               to={`/caterers/${item.catererId}`}
               className="inline-flex min-h-9 items-center text-sm font-semibold text-primary hover:underline"
-              aria-label={`View profile of ${item.businessName}`}
+              aria-label={`View profile of ${stripDemo(item.businessName)}`}
             >
               View profile
             </Link>
@@ -138,7 +170,7 @@ export function RecommendationCard({
               className="h-4 w-4 accent-[var(--color-primary)]"
             />
             Compare
-            <span className="sr-only"> {item.businessName}</span>
+            <span className="sr-only"> {stripDemo(item.businessName)}</span>
           </label>
         </div>
       </div>

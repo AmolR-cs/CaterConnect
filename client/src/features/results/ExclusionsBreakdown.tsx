@@ -81,7 +81,7 @@ export function ExclusionsBreakdown({ event, filtersFailed, excludedCount }: Exc
   if (lines.length === 0 || excludedCount <= 0) return null;
 
   return (
-    <details className="rounded-[var(--radius-md)] border border-line bg-surface p-4 text-sm">
+    <details className="rounded-[var(--radius-md)] border border-line bg-[var(--color-surface-raised)] p-4 text-sm">
       <summary className="cursor-pointer font-medium text-ink">
         Why {excludedCount} other caterer{excludedCount === 1 ? ' was' : 's were'} excluded
       </summary>

@@ -14,6 +14,7 @@ import { Button } from '../../components/ui/Button';
 import { StatusBadge } from '../../components/ui/StatusBadge';
 import { ApiError } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import { stripDemo } from '../../lib/format';
 import {
   acceptQuotation,
   declineQuotation,
@@ -229,7 +230,7 @@ export function EnquiryDetailPage() {
       </div>
 
       {/* Main Header */}
-      <section className="rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-card sm:p-8">
+      <section className="rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] p-6 shadow-card sm:p-8">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
@@ -237,13 +238,13 @@ export function EnquiryDetailPage() {
               <StatusBadge status={enquiry.status} />
             </div>
             <h1 className="heading-display text-2xl sm:text-3xl">
-              {isCustomer ? enquiry.catererBusinessName : enquiry.customerName}
+              {isCustomer ? stripDemo(enquiry.catererBusinessName) : stripDemo(enquiry.customerName)}
             </h1>
             <p className="mt-1 text-sm text-ink-muted">
               {isCustomer ? (
-                <>Enquiry sent to <Link to={`/caterers/${enquiry.catererId}`} className="font-semibold text-ink hover:underline">{enquiry.catererBusinessName}</Link></>
+                <>Enquiry sent to <Link to={`/caterers/${enquiry.catererId}`} className="font-semibold text-ink hover:underline">{stripDemo(enquiry.catererBusinessName)}</Link></>
               ) : (
-                <>Enquiry from customer <strong className="text-ink">{enquiry.customerName}</strong></>
+                <>Enquiry from customer <strong className="text-ink">{stripDemo(enquiry.customerName)}</strong></>
               )}
             </p>
           </div>
@@ -287,7 +288,7 @@ export function EnquiryDetailPage() {
         {actionSuccess && (
           <div
             role="status"
-            className="mt-4 rounded-[var(--radius-sm)] border border-secondary-50 bg-secondary-50 p-3 text-sm text-secondary-600 flex items-center justify-between"
+            className="mt-4 rounded-[var(--radius-sm)] border border-secondary/30 bg-secondary-50 p-3 text-sm text-secondary flex items-center justify-between"
           >
             <span>{actionSuccess}</span>
             <button
@@ -303,7 +304,7 @@ export function EnquiryDetailPage() {
         {actionError && (
           <div
             role="alert"
-            className="mt-4 rounded-[var(--radius-sm)] border border-danger-50 bg-danger-50 p-3 text-sm text-danger flex items-center justify-between"
+            className="mt-4 rounded-[var(--radius-sm)] border border-danger/30 bg-danger-50 p-3 text-sm text-danger flex items-center justify-between"
           >
             <span>{actionError}</span>
             <button
@@ -321,7 +322,7 @@ export function EnquiryDetailPage() {
           <h2 className="text-xs font-semibold uppercase tracking-wider text-ink-muted mb-3">
             Event Snapshot
           </h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm bg-canvas/60 p-4 rounded-[var(--radius-sm)] border border-line">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm bg-[var(--color-surface)] p-4 rounded-[var(--radius-sm)] border border-line">
             <div>
               <span className="block text-xs text-ink-muted">Event Type</span>
               <span className="font-semibold text-ink">{enquiry.event.eventType}</span>
@@ -359,7 +360,7 @@ export function EnquiryDetailPage() {
           </div>
 
           {enquiry.message && (
-            <div className="mt-4 rounded-[var(--radius-sm)] bg-canvas/40 border border-line/70 p-3.5 text-sm">
+            <div className="mt-4 rounded-[var(--radius-sm)] bg-[var(--color-surface)] border border-line/70 p-3.5 text-sm">
               <span className="block text-xs font-semibold text-ink-muted uppercase tracking-wider mb-1">
                 Customer Message
               </span>
@@ -375,8 +376,8 @@ export function EnquiryDetailPage() {
           aria-labelledby="agreement-heading"
           className={`rounded-[var(--radius-lg)] border p-6 shadow-card sm:p-8 ${
             enquiry.agreement.status === 'ACCEPTED'
-              ? 'border-secondary-100 bg-secondary-50/30'
-              : 'border-danger-50 bg-danger-50/30'
+              ? 'border-primary/30 bg-[var(--color-surface-raised)]'
+              : 'border-danger/30 bg-danger-50/40'
           }`}
         >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -418,7 +419,7 @@ export function EnquiryDetailPage() {
       {/* Quotations Section */}
       <section
         aria-labelledby="quotation-heading"
-        className="rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-card sm:p-8"
+        className="rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] p-6 shadow-card sm:p-8"
       >
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
           <div>
@@ -448,7 +449,7 @@ export function EnquiryDetailPage() {
 
         {currentQuotation ? (
           <div className="space-y-6">
-            <div className="rounded-[var(--radius-md)] border border-line bg-canvas/40 p-5 sm:p-6">
+            <div className="rounded-[var(--radius-md)] border border-line bg-[var(--color-surface)] p-5 sm:p-6">
               <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
                 <div>
                   <div className="flex items-center gap-2">
@@ -499,7 +500,7 @@ export function EnquiryDetailPage() {
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-ink-muted mb-2">
                   Proposed Menu & Service Details
                 </h3>
-                <p className="text-sm text-ink whitespace-pre-line leading-relaxed bg-surface p-3.5 rounded-[var(--radius-sm)] border border-line">
+                <p className="text-sm text-ink whitespace-pre-line leading-relaxed bg-[var(--color-surface-raised)] p-3.5 rounded-[var(--radius-sm)] border border-line">
                   {currentQuotation.menuDetails}
                 </p>
               </div>
@@ -508,15 +509,15 @@ export function EnquiryDetailPage() {
               {(currentQuotation.inclusions || currentQuotation.exclusions) && (
                 <div className="mt-4 grid gap-4 sm:grid-cols-2 text-sm">
                   {currentQuotation.inclusions && (
-                    <div className="bg-surface p-3 rounded-[var(--radius-sm)] border border-line">
-                      <span className="block text-xs font-semibold uppercase tracking-wider text-secondary-600 mb-1">
+                    <div className="bg-[var(--color-surface-raised)] p-3 rounded-[var(--radius-sm)] border border-line">
+                      <span className="block text-xs font-semibold uppercase tracking-wider text-secondary mb-1">
                         Inclusions
                       </span>
                       <p className="text-ink whitespace-pre-line text-xs">{currentQuotation.inclusions}</p>
                     </div>
                   )}
                   {currentQuotation.exclusions && (
-                    <div className="bg-surface p-3 rounded-[var(--radius-sm)] border border-line">
+                    <div className="bg-[var(--color-surface-raised)] p-3 rounded-[var(--radius-sm)] border border-line">
                       <span className="block text-xs font-semibold uppercase tracking-wider text-danger mb-1">
                         Exclusions
                       </span>
@@ -527,7 +528,7 @@ export function EnquiryDetailPage() {
               )}
 
               {currentQuotation.additionalCharges && (
-                <div className="mt-3 text-xs text-ink-muted bg-surface p-2.5 rounded-[var(--radius-sm)] border border-line">
+                <div className="mt-3 text-xs text-ink-muted bg-[var(--color-surface-raised)] p-2.5 rounded-[var(--radius-sm)] border border-line">
                   <strong className="text-ink">Additional Charges:</strong> {currentQuotation.additionalCharges}
                 </div>
               )}
@@ -570,7 +571,7 @@ export function EnquiryDetailPage() {
                     {supersededQuotations.map((sq) => (
                       <div
                         key={sq.id}
-                        className="p-3.5 rounded-[var(--radius-sm)] border border-line bg-canvas/30 text-xs text-ink-muted"
+                        className="p-3.5 rounded-[var(--radius-sm)] border border-line bg-[var(--color-surface)] text-xs text-ink-muted"
                       >
                         <div className="flex items-center justify-between mb-1">
                           <span className="font-semibold text-ink">Revision #{sq.id}</span>
@@ -586,7 +587,7 @@ export function EnquiryDetailPage() {
             )}
           </div>
         ) : (
-          <div className="py-8 text-center rounded-[var(--radius-sm)] border border-dashed border-line bg-canvas/40">
+          <div className="py-8 text-center rounded-[var(--radius-sm)] border border-dashed border-line bg-[var(--color-surface)]">
             <Utensils size={32} className="mx-auto text-ink-muted/40 mb-2" />
             <p className="text-sm font-medium text-ink">
               {isCustomer

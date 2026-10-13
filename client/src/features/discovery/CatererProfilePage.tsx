@@ -75,7 +75,7 @@ export function CatererProfilePage() {
 
       <section
         aria-labelledby="about-heading"
-        className="mt-6 rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-card sm:p-8"
+        className="mt-6 rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] p-6 shadow-card sm:p-8"
       >
         <h2 id="about-heading" className="font-display text-xl font-semibold text-ink">
           About

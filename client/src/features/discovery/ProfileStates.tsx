@@ -16,8 +16,17 @@ function StatusPanel({
   action: ReactNode;
 }) {
   return (
-    <div className="rounded-[var(--radius-lg)] border border-line bg-surface px-6 py-16 text-center shadow-card">
-      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 text-primary">
+    <div
+      className="rounded-[var(--radius-lg)] px-6 py-16 text-center shadow-card"
+      style={{
+        backgroundColor: 'var(--color-surface-raised)',
+        border: '1px solid var(--color-line)',
+      }}
+    >
+      <span
+        className="mx-auto flex h-12 w-12 items-center justify-center rounded-full"
+        style={{ backgroundColor: 'rgba(214,173,101,0.1)', color: 'var(--color-primary)' }}
+      >
         {icon}
       </span>
       <h1 className="mt-4 font-display text-xl font-semibold text-ink">{title}</h1>
@@ -35,15 +44,39 @@ export function ProfileLoading() {
       aria-label="Loading caterer profile"
     >
       <p className="sr-only">Loading caterer profile…</p>
-      <div className="animate-pulse rounded-[var(--radius-lg)] border border-line bg-surface p-6 shadow-card">
-        <div className="h-8 w-2/3 rounded bg-canvas" />
-        <div className="mt-3 h-4 w-1/2 rounded bg-canvas" />
+      <div
+        className="animate-pulse rounded-[var(--radius-lg)] p-6 shadow-card"
+        style={{
+          backgroundColor: 'var(--color-surface-raised)',
+          border: '1px solid var(--color-line)',
+        }}
+      >
+        <div
+          className="h-8 w-2/3 rounded"
+          style={{ backgroundColor: 'var(--color-surface-hover)' }}
+        />
+        <div
+          className="mt-3 h-4 w-1/2 rounded"
+          style={{ backgroundColor: 'var(--color-surface-hover)' }}
+        />
         <div className="mt-8 grid gap-4 sm:grid-cols-3">
-          <div className="h-20 rounded-[var(--radius-md)] bg-canvas" />
-          <div className="h-20 rounded-[var(--radius-md)] bg-canvas" />
-          <div className="h-20 rounded-[var(--radius-md)] bg-canvas" />
+          <div
+            className="h-20 rounded-[var(--radius-md)]"
+            style={{ backgroundColor: 'var(--color-surface-hover)' }}
+          />
+          <div
+            className="h-20 rounded-[var(--radius-md)]"
+            style={{ backgroundColor: 'var(--color-surface-hover)' }}
+          />
+          <div
+            className="h-20 rounded-[var(--radius-md)]"
+            style={{ backgroundColor: 'var(--color-surface-hover)' }}
+          />
         </div>
-        <div className="mt-6 h-24 rounded-[var(--radius-md)] bg-canvas" />
+        <div
+          className="mt-6 h-24 rounded-[var(--radius-md)]"
+          style={{ backgroundColor: 'var(--color-surface-hover)' }}
+        />
       </div>
     </div>
   );

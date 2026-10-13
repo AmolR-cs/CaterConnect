@@ -13,35 +13,40 @@ interface StatusBadgeProps {
   className?: string;
 }
 
+/**
+ * Phase J — status badge colors tuned for dark surfaces.
+ * Uses CSS variable-based backgrounds from the dark token palette.
+ */
 const STATUS_CLASSES: Record<string, string> = {
-  // Info
-  SENT: 'border-primary-100 bg-primary-50 text-primary',
-  PROPOSED: 'border-primary-100 bg-primary-50 text-primary',
-  DRAFT: 'border-primary-100 bg-primary-50 text-primary',
-  ACTIVE: 'border-primary-100 bg-primary-50 text-primary',
+  // Info / neutral active
+  SENT:     'bg-[var(--color-info-50)]    text-[var(--color-info)]    border-[var(--color-info)]/30',
+  PROPOSED: 'bg-[var(--color-info-50)]    text-[var(--color-info)]    border-[var(--color-info)]/30',
+  DRAFT:    'bg-[var(--color-info-50)]    text-[var(--color-info)]    border-[var(--color-info)]/30',
+  ACTIVE:   'bg-[var(--color-info-50)]    text-[var(--color-info)]    border-[var(--color-info)]/30',
 
-  // Primary-100 / revised
-  VIEWED: 'border-primary-200 bg-primary-100 text-primary-600',
-  REVISED: 'border-primary-200 bg-primary-100 text-primary-600',
+  // Gold / champagne — viewed/revised states
+  VIEWED:   'bg-primary/15              text-primary              border-primary/30',
+  REVISED:  'bg-primary/15              text-primary              border-primary/30',
 
-  // Success
-  QUOTED: 'border-secondary-50 bg-secondary-50 text-secondary-600',
-  ACCEPTED: 'border-secondary-50 bg-secondary-50 text-secondary-600',
+  // Success / teal
+  QUOTED:   'bg-[var(--color-success-50)] text-[var(--color-success)] border-[var(--color-success)]/30',
+  ACCEPTED: 'bg-[var(--color-success-50)] text-[var(--color-success)] border-[var(--color-success)]/30',
 
-  // Warning
-  PENDING: 'border-warning-50 bg-warning-50 text-accent-600',
-  EXPIRED: 'border-warning-50 bg-warning-50 text-accent-600',
+  // Warning / gold-amber
+  PENDING:  'bg-[var(--color-warning-50)] text-[var(--color-warning)] border-[var(--color-warning)]/30',
+  EXPIRED:  'bg-[var(--color-warning-50)] text-[var(--color-warning)] border-[var(--color-warning)]/30',
 
   // Danger
-  DECLINED: 'border-danger-50 bg-danger-50 text-danger',
-  WITHDRAWN: 'border-danger-50 bg-danger-50 text-danger',
-  CANCELLED: 'border-danger-50 bg-danger-50 text-danger',
+  DECLINED:  'bg-[var(--color-danger-50)]  text-[var(--color-danger)]  border-[var(--color-danger)]/30',
+  WITHDRAWN: 'bg-[var(--color-danger-50)]  text-[var(--color-danger)]  border-[var(--color-danger)]/30',
+  CANCELLED: 'bg-[var(--color-danger-50)]  text-[var(--color-danger)]  border-[var(--color-danger)]/30',
 
-  // Muted
-  CLOSED: 'border-line bg-canvas text-ink-muted',
+  // Muted / closed
+  CLOSED: 'bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border-[var(--color-line)]',
 };
 
-const DEFAULT_STYLE = 'border-line bg-canvas text-ink-muted';
+const DEFAULT_STYLE =
+  'bg-[var(--color-surface-hover)] text-[var(--color-ink-muted)] border-[var(--color-line)]';
 
 export function StatusBadge({ status, className = '' }: StatusBadgeProps) {
   const normalized = status.toUpperCase();

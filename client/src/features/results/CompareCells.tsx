@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 
 import type { RecommendationItem } from '../../lib/events';
-import { NOT_LISTED } from '../discovery/format';
+import { NOT_LISTED, stripDemo } from '../discovery/format';
 import { FactorRows } from './FactorRows';
 import { MatchChip } from './MatchChip';
 import { MatchReasons } from './MatchReasons';
@@ -28,7 +28,7 @@ interface LayoutProps {
 }
 
 const HEADER_CELL =
-  'sticky left-0 z-10 min-w-40 border-b border-r border-line bg-surface px-4 py-3 text-xs font-semibold uppercase tracking-wide text-ink-muted';
+  'sticky left-0 z-10 min-w-40 border-b border-r border-line bg-[var(--color-surface-raised)] px-4 py-3 text-xs font-semibold uppercase tracking-wide text-ink-muted';
 
 /** Desktop: the attribute column stays pinned while the caterer columns scroll sideways. */
 export function CompareTable({ rows, items }: LayoutProps) {
@@ -47,13 +47,13 @@ export function CompareTable({ rows, items }: LayoutProps) {
               <th
                 key={item.catererId}
                 scope="col"
-                className="min-w-56 border-b border-line bg-surface px-4 py-3 align-bottom"
+                className="min-w-56 border-b border-line bg-[var(--color-surface-raised)] px-4 py-3 align-bottom"
               >
                 <Link
                   to={`/caterers/${item.catererId}`}
-                  className="font-display text-base font-semibold text-ink hover:text-primary"
+                  className="font-display text-base font-semibold text-ink hover:text-primary transition-colors"
                 >
-                  {item.businessName}
+                  {stripDemo(item.businessName)}
                 </Link>
               </th>
             ))}
@@ -61,7 +61,7 @@ export function CompareTable({ rows, items }: LayoutProps) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.key}>
+            <tr key={row.key} className="hover:bg-primary-50/10 transition-colors">
               <th scope="row" className={HEADER_CELL}>
                 {row.label}
               </th>
@@ -89,7 +89,7 @@ export function CompareStacked({ rows, items }: LayoutProps) {
         <section
           key={row.key}
           aria-label={row.label}
-          className="rounded-[var(--radius-md)] border border-line bg-canvas/60 p-4"
+          className="rounded-[var(--radius-md)] border border-line bg-[var(--color-surface-raised)] p-4 shadow-card"
         >
           <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-muted">
             {row.label}
@@ -97,7 +97,7 @@ export function CompareStacked({ rows, items }: LayoutProps) {
           <dl className="mt-3 flex flex-col gap-3">
             {row.cells.map((cell, index) => (
               <div key={items[index].catererId}>
-                <dt className="text-sm font-semibold text-ink">{items[index].businessName}</dt>
+                <dt className="text-sm font-semibold text-ink">{stripDemo(items[index].businessName)}</dt>
                 <dd className="mt-1">
                   <Cell cell={cell} />
                 </dd>

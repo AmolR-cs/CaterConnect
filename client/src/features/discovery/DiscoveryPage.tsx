@@ -12,9 +12,7 @@ import type { CatererListResult } from './api';
 
 type Outcome = { status: 'loading' } | { status: 'error' } | { status: 'ready'; result: CatererListResult };
 
-const SELECT_CLASSES =
-  'h-11 w-full rounded-[var(--radius-sm)] border border-line bg-surface px-3 text-[15px] text-ink transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25';
-const LABEL_CLASSES = 'mb-1.5 block text-sm font-medium text-ink';
+const LABEL_CLASSES = 'mb-1.5 block text-sm font-medium';
 
 export function DiscoveryPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -91,7 +89,7 @@ export function DiscoveryPage() {
   const hasActiveFilters = Boolean(q || city || cuisine || eventType);
 
   return (
-    <div className="container-app py-10 sm:py-12">
+    <div className="container-app py-10 sm:py-12" style={{ backgroundColor: 'var(--color-bg)' }}>
       <header className="max-w-2xl">
         <p className="eyebrow">Caterer discovery</p>
         <h1 className="heading-display mt-2 text-3xl sm:text-4xl">Find caterers for your event</h1>
@@ -104,12 +102,21 @@ export function DiscoveryPage() {
       <form
         role="search"
         aria-label="Filter caterers"
-        className="mt-8 rounded-[var(--radius-lg)] border border-line bg-surface p-4 shadow-card sm:p-5"
+        className="mt-8 rounded-[var(--radius-lg)] p-4 sm:p-5"
+        style={{
+          backgroundColor: 'var(--color-surface-raised)',
+          border: '1px solid var(--color-line)',
+          boxShadow: 'var(--shadow-card)',
+        }}
         onSubmit={handleSearchSubmit}
       >
         <div className="grid gap-4 md:grid-cols-[2fr_1fr_1fr_1fr]">
           <div>
-            <label htmlFor="discovery-search" className={LABEL_CLASSES}>
+            <label
+              htmlFor="discovery-search"
+              className={LABEL_CLASSES}
+              style={{ color: 'var(--color-ink)' }}
+            >
               Search by name
             </label>
             <input
@@ -118,19 +125,23 @@ export function DiscoveryPage() {
               value={searchInput}
               onChange={(event) => setSearchInput(event.target.value)}
               placeholder="e.g. Spice Route Kitchen"
-              className={`${SELECT_CLASSES} placeholder:text-ink-muted/60`}
+              className="input-base placeholder:text-ink-muted/60"
             />
           </div>
 
           <div>
-            <label htmlFor="discovery-city" className={LABEL_CLASSES}>
+            <label
+              htmlFor="discovery-city"
+              className={LABEL_CLASSES}
+              style={{ color: 'var(--color-ink)' }}
+            >
               City
             </label>
             <select
               id="discovery-city"
               value={city}
               onChange={(event) => updateParams({ city: event.target.value, page: null })}
-              className={SELECT_CLASSES}
+              className="input-base cursor-pointer"
             >
               <option value="">All cities</option>
               {CITIES.map((option) => (
@@ -142,14 +153,18 @@ export function DiscoveryPage() {
           </div>
 
           <div>
-            <label htmlFor="discovery-cuisine" className={LABEL_CLASSES}>
+            <label
+              htmlFor="discovery-cuisine"
+              className={LABEL_CLASSES}
+              style={{ color: 'var(--color-ink)' }}
+            >
               Cuisine
             </label>
             <select
               id="discovery-cuisine"
               value={cuisine}
               onChange={(event) => updateParams({ cuisine: event.target.value, page: null })}
-              className={SELECT_CLASSES}
+              className="input-base cursor-pointer"
             >
               <option value="">All cuisines</option>
               {CUISINES.map((option) => (
@@ -161,14 +176,18 @@ export function DiscoveryPage() {
           </div>
 
           <div>
-            <label htmlFor="discovery-event-type" className={LABEL_CLASSES}>
+            <label
+              htmlFor="discovery-event-type"
+              className={LABEL_CLASSES}
+              style={{ color: 'var(--color-ink)' }}
+            >
               Occasion
             </label>
             <select
               id="discovery-event-type"
               value={eventType}
               onChange={(event) => updateParams({ eventType: event.target.value, page: null })}
-              className={SELECT_CLASSES}
+              className="input-base cursor-pointer"
             >
               <option value="">All occasions</option>
               {EVENT_TYPES.map((option) => (
@@ -281,12 +300,28 @@ function LoadingGrid() {
         {[0, 1, 2].map((index) => (
           <div
             key={index}
-            className="animate-pulse rounded-[var(--radius-lg)] border border-line bg-surface p-5"
+            className="animate-pulse rounded-[var(--radius-lg)] p-5"
+            style={{
+              border: '1px solid var(--color-line)',
+              backgroundColor: 'var(--color-surface-raised)',
+            }}
           >
-            <div className="h-40 rounded-[var(--radius-md)] bg-canvas" />
-            <div className="mt-4 h-5 w-3/4 rounded bg-canvas" />
-            <div className="mt-2 h-4 w-1/2 rounded bg-canvas" />
-            <div className="mt-4 h-4 w-2/3 rounded bg-canvas" />
+            <div
+              className="h-40 rounded-[var(--radius-md)]"
+              style={{ backgroundColor: 'var(--color-surface-hover)' }}
+            />
+            <div
+              className="mt-4 h-5 w-3/4 rounded"
+              style={{ backgroundColor: 'var(--color-surface-hover)' }}
+            />
+            <div
+              className="mt-2 h-4 w-1/2 rounded"
+              style={{ backgroundColor: 'var(--color-surface-hover)' }}
+            />
+            <div
+              className="mt-4 h-4 w-2/3 rounded"
+              style={{ backgroundColor: 'var(--color-surface-hover)' }}
+            />
           </div>
         ))}
       </div>
@@ -306,8 +341,17 @@ function EmptyOrError({
   action: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[var(--radius-lg)] border border-line bg-surface px-6 py-16 text-center shadow-card">
-      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 text-primary">
+    <div
+      className="rounded-[var(--radius-lg)] px-6 py-16 text-center shadow-card"
+      style={{
+        backgroundColor: 'var(--color-surface-raised)',
+        border: '1px solid var(--color-line)',
+      }}
+    >
+      <span
+        className="mx-auto flex h-12 w-12 items-center justify-center rounded-full"
+        style={{ backgroundColor: 'rgba(214,173,101,0.1)', color: 'var(--color-primary)' }}
+      >
         {icon}
       </span>
       <h2 className="mt-4 font-display text-xl font-semibold text-ink">{title}</h2>
