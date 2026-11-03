@@ -17,6 +17,7 @@ import { useAuth } from '../../lib/auth';
 import { stripDemo } from '../../lib/format';
 import {
   acceptQuotation,
+  addNegotiationNote,
   declineQuotation,
   fetchEnquiry,
   updateEnquiryStatus,
@@ -51,6 +52,9 @@ export function EnquiryDetailPage() {
   const [editingQuotation, setEditingQuotation] = useState<QuotationDto | null>(null);
   const [cancelModalOpen, setCancelModalOpen] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [revisionModalOpen, setRevisionModalOpen] = useState(false);
+  const [revisionBudget, setRevisionBudget] = useState('');
+  const [revisionNote, setRevisionNote] = useState('');
 
   // Action feedback
   const [actionLoading, setActionLoading] = useState(false);
@@ -211,6 +215,40 @@ export function EnquiryDetailPage() {
       reload();
     } catch (err) {
       setActionError(err instanceof ApiError ? err.message : 'Failed to decline quotation.');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleRequestRevision = async () => {
+    if (!revisionNote.trim() && !revisionBudget.trim()) {
+      setActionError('Please provide a revised budget or notes before submitting.');
+      return;
+    }
+    setActionLoading(true);
+    setActionError(null);
+    try {
+      const budgetPart = revisionBudget.trim()
+        ? `Suggested Budget: ₹${revisionBudget.trim()}`
+        : '';
+      const notePart = revisionNote.trim() ? revisionNote.trim() : '';
+      const message = [
+        '[Revision Request]',
+        budgetPart,
+        notePart,
+      ]
+        .filter(Boolean)
+        .join(' | ');
+      const newNote = await addNegotiationNote(enquiry.id, { body: message });
+      setEnquiry((prev) =>
+        prev ? { ...prev, notes: [...prev.notes, newNote] } : prev
+      );
+      setActionSuccess('Revision request sent to the caterer via the discussion thread.');
+      setRevisionModalOpen(false);
+      setRevisionBudget('');
+      setRevisionNote('');
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : 'Failed to send revision request.');
     } finally {
       setActionLoading(false);
     }
@@ -544,6 +582,17 @@ export function EnquiryDetailPage() {
                     Decline Quotation
                   </Button>
                   <Button
+                    variant="secondary"
+                    onClick={() => {
+                      setRevisionBudget('');
+                      setRevisionNote('');
+                      setRevisionModalOpen(true);
+                    }}
+                    disabled={actionLoading}
+                  >
+                    Request Revision
+                  </Button>
+                  <Button
                     variant="primary"
                     onClick={() => handleAcceptQuotation(currentQuotation.id)}
                     disabled={actionLoading}
@@ -637,6 +686,99 @@ export function EnquiryDetailPage() {
             reload();
           }}
         />
+      )}
+
+      {/* Request Revision Modal */}
+      {revisionModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="revision-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+        >
+          {/* Backdrop */}
+          <div
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onClick={() => setRevisionModalOpen(false)}
+          />
+          <div
+            className="relative w-full max-w-md rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] p-6 shadow-pop"
+          >
+            <h2
+              id="revision-modal-title"
+              className="font-display text-xl font-semibold text-ink mb-1"
+            >
+              Request a Revision
+            </h2>
+            <p className="text-sm text-ink-muted mb-5">
+              Your request will be posted to the caterer in the discussion thread below.
+            </p>
+
+            <div className="space-y-4">
+              <div>
+                <label
+                  htmlFor="revision-budget"
+                  className="block text-sm font-medium text-ink mb-1.5"
+                >
+                  Suggested Budget (₹ per plate) — optional
+                </label>
+                <input
+                  id="revision-budget"
+                  type="number"
+                  min={0}
+                  className="input-base"
+                  placeholder="e.g. 350"
+                  value={revisionBudget}
+                  onChange={(e) => setRevisionBudget(e.target.value)}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="revision-note"
+                  className="block text-sm font-medium text-ink mb-1.5"
+                >
+                  Notes / Requests <span className="text-danger">*</span>
+                </label>
+                <textarea
+                  id="revision-note"
+                  rows={4}
+                  className="input-base resize-none"
+                  placeholder="Describe what you'd like changed (menu items, service style, portion sizes…)"
+                  value={revisionNote}
+                  onChange={(e) => setRevisionNote(e.target.value)}
+                />
+              </div>
+            </div>
+
+            {actionError && (
+              <p
+                role="alert"
+                className="mt-3 text-sm"
+                style={{ color: 'var(--color-danger)' }}
+              >
+                {actionError}
+              </p>
+            )}
+
+            <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+              <Button
+                variant="ghost"
+                onClick={() => setRevisionModalOpen(false)}
+                disabled={actionLoading}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                onClick={handleRequestRevision}
+                disabled={actionLoading || (!revisionNote.trim() && !revisionBudget.trim())}
+              >
+                {actionLoading ? 'Sending…' : 'Send Revision Request'}
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

@@ -76,13 +76,22 @@ describe('hard eligibility filters (ARCHITECTURE §6.2)', () => {
     expect(filtersFailed.serviceArea).toBe(1);
   });
 
-  it('excludes when the event type is not offered', () => {
-    const { filtersFailed } = applyHardFilters(
+  it('keeps candidates eligible when event type is not preferred, but records preference failure if excluded by location/capacity', () => {
+    const { eligible } = applyHardFilters(
       REQUIREMENTS,
       [candidate({ eventTypes: ['Corporate'] })],
       NOW
     );
-    expect(filtersFailed.eventType).toBe(1);
+    expect(eligible).toHaveLength(1);
+
+    const excluded = applyHardFilters(
+      REQUIREMENTS,
+      [candidate({ serviceAreas: ['Delhi'], eventTypes: ['Corporate'] })],
+      NOW
+    );
+    expect(excluded.eligible).toHaveLength(0);
+    expect(excluded.filtersFailed.serviceArea).toBe(1);
+    expect(excluded.filtersFailed.eventType).toBe(1);
   });
 
   it('treats capacity bounds as inclusive', () => {
@@ -99,22 +108,40 @@ describe('hard eligibility filters (ARCHITECTURE §6.2)', () => {
     expect(aboveMax.filtersFailed.capacity).toBe(1);
   });
 
-  it('excludes when the required cuisine is not offered', () => {
-    const { filtersFailed } = applyHardFilters(
+  it('keeps candidates eligible when cuisine is not preferred, but records failure if excluded by location/capacity', () => {
+    const { eligible } = applyHardFilters(
       REQUIREMENTS,
       [candidate({ cuisines: ['Continental', 'Chinese'] })],
       NOW
     );
-    expect(filtersFailed.cuisine).toBe(1);
+    expect(eligible).toHaveLength(1);
+
+    const excluded = applyHardFilters(
+      REQUIREMENTS,
+      [candidate({ serviceAreas: ['Delhi'], cuisines: ['Continental', 'Chinese'] })],
+      NOW
+    );
+    expect(excluded.eligible).toHaveLength(0);
+    expect(excluded.filtersFailed.serviceArea).toBe(1);
+    expect(excluded.filtersFailed.cuisine).toBe(1);
   });
 
-  it('excludes when the required meal type is not offered', () => {
-    const { filtersFailed } = applyHardFilters(
+  it('keeps candidates eligible when meal type is not preferred, but records failure if excluded by location/capacity', () => {
+    const { eligible } = applyHardFilters(
       REQUIREMENTS,
       [candidate({ mealTypes: ['Breakfast'] })],
       NOW
     );
-    expect(filtersFailed.mealType).toBe(1);
+    expect(eligible).toHaveLength(1);
+
+    const excluded = applyHardFilters(
+      REQUIREMENTS,
+      [candidate({ serviceAreas: ['Delhi'], mealTypes: ['Breakfast'] })],
+      NOW
+    );
+    expect(excluded.eligible).toHaveLength(0);
+    expect(excluded.filtersFailed.serviceArea).toBe(1);
+    expect(excluded.filtersFailed.mealType).toBe(1);
   });
 
   it('excludes a candidate missing any attribute a filter needs', () => {
@@ -424,13 +451,13 @@ describe('explanations (ARCHITECTURE §6.6)', () => {
 });
 
 describe('pipeline guarantees (ARCHITECTURE §6.1, §6.4)', () => {
-  it('returns an empty result list with a per-filter breakdown when nobody qualifies', () => {
+  it('returns an empty result list with a per-filter breakdown when nobody qualifies on essential criteria', () => {
     const outcome = recommend(
       REQUIREMENTS,
       [
-        candidate({ id: 1, cuisines: ['Continental'] }),
+        candidate({ id: 1, serviceAreas: ['Delhi'], cuisines: ['Continental'] }),
         candidate({ id: 2, serviceAreas: ['Delhi'] }),
-        candidate({ id: 3, eventTypes: ['Corporate'], mealTypes: ['Breakfast'] }),
+        candidate({ id: 3, capacityMax: 20, eventTypes: ['Corporate'], mealTypes: ['Breakfast'] }),
       ],
       NOW
     );
@@ -439,16 +466,16 @@ describe('pipeline guarantees (ARCHITECTURE §6.1, §6.4)', () => {
     expect(outcome.totalApproved).toBe(3);
     expect(outcome.totalEligible).toBe(0);
     expect(outcome.filtersFailed).toEqual({
-      serviceArea: 1,
+      serviceArea: 2,
       eventType: 1,
-      capacity: 0,
+      capacity: 1,
       cuisine: 1,
       mealType: 1,
       notice: 0,
     });
   });
 
-  it('counts only eligible candidates and explains each result', () => {
+  it('includes preference alternatives as eligible candidates with adjusted rank and explanations', () => {
     const outcome = recommend(
       REQUIREMENTS,
       [candidate({ id: 1 }), candidate({ id: 2, cuisines: ['Continental'] })],
@@ -456,9 +483,45 @@ describe('pipeline guarantees (ARCHITECTURE §6.1, §6.4)', () => {
     );
 
     expect(outcome.totalApproved).toBe(2);
-    expect(outcome.totalEligible).toBe(1);
-    expect(outcome.results).toHaveLength(1);
+    expect(outcome.totalEligible).toBe(2);
+    expect(outcome.results).toHaveLength(2);
+    expect(outcome.results[0].candidate.id).toBe(1); // preferred cuisine scores 97
+    expect(outcome.results[1].candidate.id).toBe(2); // non-preferred cuisine scores 82
     expect(outcome.results[0].reasons.length).toBeGreaterThan(0);
+    expect(outcome.results[1].reasons.length).toBeGreaterThan(0);
+  });
+
+  it('diagnostic caterer (Section 15): 40-400 capacity, ₹200-₹500 price matches 50 guests at ₹300/plate', () => {
+    const diagnosticCaterer = candidate({
+      id: 99,
+      businessName: 'Diagnostic Spreads',
+      baseCity: 'Nagpur',
+      serviceAreas: ['Nagpur', 'Nashik', 'Mumbai'],
+      capacityMin: 40,
+      capacityMax: 400,
+      priceMinPp: 200,
+      priceMaxPp: 500,
+      cuisines: ['North Indian', 'South Indian'],
+      eventTypes: ['Wedding', 'Birthday Party'],
+      mealTypes: ['Vegetarian'],
+    });
+
+    const event50Guests: EventRequirements = {
+      eventType: 'Wedding',
+      eventDate: '2026-07-01',
+      city: 'Mumbai',
+      guestCount: 50,
+      cuisine: 'North Indian',
+      mealType: 'Vegetarian',
+      maxBudget: 15_000, // 15000 / 50 = ₹300 per plate
+    };
+
+    const outcome = recommend(event50Guests, [diagnosticCaterer], NOW);
+    expect(outcome.totalEligible).toBe(1);
+    expect(outcome.results[0].candidate.id).toBe(99);
+    expect(outcome.results[0].total).toBeGreaterThanOrEqual(70);
+    // 50 guests is within 40-400, ₹300 is within ₹200-₹500
+    expect(outcome.results[0].reasons).toContain('Price range spans your ₹300 per-person budget');
   });
 
   it('handles an empty candidate pool', () => {

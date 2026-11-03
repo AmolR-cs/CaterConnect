@@ -1,22 +1,27 @@
 import { BUDGET_FIT_TOLERANCE, EXPLAINED_FACTOR_LIMIT, SCORE_FACTOR_ORDER, SCORE_WEIGHTS } from '@caterconnect/shared';
 import type { EventRequirements, ScoreFactorKey, ScoreFactors } from '@caterconnect/shared';
 
+import { includesCaseInsensitive } from './filters.js';
 import { profileChecksPresent } from './score.js';
 import type { RecommendationCandidate } from './types.js';
 
 const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 
 function phraseBudgetFit(requirements: EventRequirements, candidate: RecommendationCandidate, pricePerPlateBudget: number): string {
-  const budget = `₹${inr.format(pricePerPlateBudget)} per-person budget`;
   const { priceMinPp, priceMaxPp } = candidate;
 
-  if (priceMinPp !== null && priceMaxPp !== null && priceMaxPp <= pricePerPlateBudget) {
+  if (priceMinPp === null || priceMaxPp === null) {
+    return 'Pricing needs confirmation';
+  }
+
+  const budget = `₹${inr.format(pricePerPlateBudget)} per-person budget`;
+  if (priceMaxPp <= pricePerPlateBudget) {
     return `Within your ${budget}`;
   }
-  if (priceMinPp !== null && priceMaxPp !== null && priceMinPp <= pricePerPlateBudget) {
+  if (priceMinPp <= pricePerPlateBudget) {
     return `Price range spans your ${budget}`;
   }
-  if (priceMinPp !== null && priceMinPp <= BUDGET_FIT_TOLERANCE * pricePerPlateBudget) {
+  if (priceMinPp <= BUDGET_FIT_TOLERANCE * pricePerPlateBudget) {
     return `Close to your ${budget}`;
   }
   return `Priced above your ${budget}`;
@@ -29,6 +34,10 @@ function phraseLocation(requirements: EventRequirements, candidate: Recommendati
 }
 
 function phraseCuisineVersatility(requirements: EventRequirements, candidate: RecommendationCandidate): string {
+  const matches = includesCaseInsensitive(candidate.cuisines, requirements.cuisine);
+  if (!matches) {
+    return 'Cuisine preference not confirmed';
+  }
   const extra = candidate.cuisines.length - 1;
   if (extra <= 0) return `Offers ${requirements.cuisine} menus`;
   return `Offers ${requirements.cuisine} and ${extra} more cuisine${extra === 1 ? '' : 's'}`;
@@ -98,9 +107,29 @@ export function explainCandidate(
 ): string[] {
   const pricePerPlateBudget = requirements.maxBudget / requirements.guestCount;
 
-  return SCORE_FACTOR_ORDER.map((key, index) => ({ key, index }))
+  const reasons = SCORE_FACTOR_ORDER.map((key, index) => ({ key, index }))
     .filter(({ key }) => factors[key] > 0)
     .sort((a, b) => SCORE_WEIGHTS[b.key] - SCORE_WEIGHTS[a.key] || a.index - b.index)
     .slice(0, EXPLAINED_FACTOR_LIMIT)
     .map(({ key }) => phraseFactor(key, requirements, candidate, pricePerPlateBudget));
+
+  if (reasons.length < EXPLAINED_FACTOR_LIMIT) {
+    if (
+      (candidate.priceMinPp === null || candidate.priceMaxPp === null) &&
+      !reasons.includes('Pricing needs confirmation')
+    ) {
+      reasons.push('Pricing needs confirmation');
+    }
+  }
+
+  if (reasons.length < EXPLAINED_FACTOR_LIMIT) {
+    if (
+      !includesCaseInsensitive(candidate.cuisines, requirements.cuisine) &&
+      !reasons.includes('Cuisine preference not confirmed')
+    ) {
+      reasons.push('Cuisine preference not confirmed');
+    }
+  }
+
+  return reasons;
 }

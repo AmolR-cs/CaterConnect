@@ -3,13 +3,13 @@ import type { EventRequirements, FilterFailureCounts, HardFilterKey } from '@cat
 
 import type { RecommendationCandidate } from './types.js';
 
-function includesCaseInsensitive(values: string[], target: string): boolean {
+export function includesCaseInsensitive(values: string[], target: string): boolean {
   const needle = target.toLowerCase();
   return values.some((value) => value.toLowerCase() === needle);
 }
 
 /**
- * Every hard filter the candidate fails (ARCHITECTURE.md §6.2). Missing attributes fail
+ * Every filter the candidate fails (ARCHITECTURE.md §6.2). Missing attributes fail
  * their filter — eligibility must be verifiable, never assumed.
  */
 export function failedFilters(
@@ -38,9 +38,18 @@ export function failedFilters(
 }
 
 /**
+ * Essential eligibility keys (Category A). Candidates must satisfy these to be eligible:
+ * - serviceArea: caterer must legitimately serve the event city
+ * - capacity: guest count must be within caterer's capacity range
+ * - notice: advance notice must be met if specified
+ * Strong preferences (Category B: eventType, cuisine, mealType) influence ranking score.
+ */
+export const ESSENTIAL_FILTER_KEYS: readonly HardFilterKey[] = ['serviceArea', 'capacity', 'notice'];
+
+/**
  * Splits candidates into eligible and excluded. `filtersFailed` counts each failing filter
- * independently (a candidate failing two filters increments both), so the UI can tell the
- * customer how many caterers each relaxed filter would unlock.
+ * independently for excluded candidates, so the UI can tell the customer how many caterers
+ * each relaxed filter would unlock.
  */
 export function applyHardFilters(
   requirements: EventRequirements,
@@ -52,7 +61,9 @@ export function applyHardFilters(
 
   for (const candidate of candidates) {
     const failed = failedFilters(requirements, candidate, now);
-    if (failed.length === 0) {
+    const hasEssentialFailure = failed.some((key) => ESSENTIAL_FILTER_KEYS.includes(key));
+
+    if (!hasEssentialFailure) {
       eligible.push(candidate);
     } else {
       for (const key of failed) filtersFailed[key] += 1;
