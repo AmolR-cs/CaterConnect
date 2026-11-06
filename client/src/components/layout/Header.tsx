@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 
 import { BrandMark } from './BrandMark';
+import { NotificationBell } from './NotificationBell';
 import { useAuth } from '../../lib/auth';
 import { stripDemo } from '../../lib/format';
 
@@ -85,6 +86,7 @@ export function Header() {
               >
                 {stripDemo(user.fullName)}
               </span>
+              <NotificationBell />
               <button
                 type="button"
                 onClick={() => void signOut()}

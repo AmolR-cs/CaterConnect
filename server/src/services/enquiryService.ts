@@ -31,6 +31,14 @@ import {
   type QuotationRow,
 } from '../repositories/enquiries.js';
 import { findApprovedCatererById } from '../repositories/caterers.js';
+import { insertNotification } from '../repositories/notifications.js';
+
+/** Fire a notification without throwing — workflow must never fail due to notification errors. */
+function fireNotification(payload: Parameters<typeof insertNotification>[0]): void {
+  void insertNotification(payload).catch(() => {
+    // intentionally swallowed — notifications are best-effort
+  });
+}
 
 interface AuthenticatedUser {
   id: number;
@@ -221,7 +229,20 @@ export async function createEnquiry(
     await appendStatusHistory('ENQUIRY', id, null, 'SENT', customerId);
 
     const detail = await findEnquiryDetailById(id);
-    return toListItem(detail!);
+    const listItem = toListItem(detail!);
+
+    // Notify the caterer about the new enquiry
+    fireNotification({
+      userId: payload.catererId,
+      type: 'ENQUIRY_RECEIVED',
+      title: 'New enquiry received',
+      body: `You have a new catering enquiry for a ${listItem.event.eventType} in ${listItem.event.city}.`,
+      entityType: 'ENQUIRY',
+      entityId: id,
+      link: `/enquiries/${id}`,
+    });
+
+    return listItem;
   } catch (error) {
     // Surface the UNIQUE(event_id, caterer_id) constraint as a clean conflict.
     if (isDuplicateEnquiryError(error)) {
@@ -404,7 +425,24 @@ export async function addNote(
   const id = await insertNote(enquiryId, user.id, payload.body);
   const notes = await findNotesByEnquiry(enquiryId);
   const created = notes.find((n) => n.id === id);
-  return toNoteDto(created!);
+  const noteDto = toNoteDto(created!);
+
+  // Notify the other party about the note
+  const recipientId = user.role === 'CUSTOMER' ? enquiry.caterer_id : enquiry.customer_id;
+  const isRevisionRequest = payload.body.startsWith('[Revision Request]');
+  fireNotification({
+    userId: recipientId,
+    type: isRevisionRequest ? 'REVISION_REQUESTED' : 'NEGOTIATION_NOTE',
+    title: isRevisionRequest ? 'Revision requested' : 'New message in enquiry thread',
+    body: isRevisionRequest
+      ? 'The customer has requested a revision to your quotation.'
+      : payload.body.slice(0, 120),
+    entityType: 'ENQUIRY',
+    entityId: enquiryId,
+    link: `/enquiries/${enquiryId}`,
+  });
+
+  return noteDto;
 }
 
 /** Caterer creates the first or a replacement quotation. */
@@ -455,7 +493,20 @@ export async function createQuotation(
   });
 
   const row = await findQuotationById(id);
-  return toQuotationDto(row!, null);
+  const dto = toQuotationDto(row!, null);
+
+  // Notify the customer that a quotation has been sent
+  fireNotification({
+    userId: enquiry.customer_id,
+    type: 'QUOTATION_RECEIVED',
+    title: 'Quotation received',
+    body: `Your caterer has sent you a quotation of \u20b9${payload.priceTotal.toLocaleString('en-IN')}.`,
+    entityType: 'ENQUIRY',
+    entityId: enquiryId,
+    link: `/enquiries/${enquiryId}`,
+  });
+
+  return dto;
 }
 
 async function insertQuotationWithConnection(

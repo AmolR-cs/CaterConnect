@@ -14,6 +14,7 @@ import { eventsRouter } from './routes/events.js';
 import { healthRouter } from './routes/health.js';
 import { quotationsRouter } from './routes/quotations.js';
 import { adminRouter } from './routes/admin.js';
+import notificationsRouter from './routes/notifications.js';
 
 export function createApp(): express.Express {
   const app = express();
@@ -52,6 +53,7 @@ export function createApp(): express.Express {
   app.use('/api/quotations', quotationsRouter);
   app.use('/api/agreements', agreementsRouter);
   app.use('/api/admin', adminRouter);
+  app.use('/api/notifications', notificationsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
