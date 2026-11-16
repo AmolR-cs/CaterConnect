@@ -12,14 +12,33 @@ interface QuotationModalProps {
   enquiryId: number;
   existingQuotation?: QuotationDto | null;
   defaultGuestCount: number;
+  customerBudget?: number;
   onClose: () => void;
   onSuccess: (quotation: QuotationDto) => void;
 }
+
+const INCLUSION_CHIPS = [
+  'Live Counters',
+  'Service Staff',
+  'Cutlery & Crockery',
+  'Mineral Water Bottles',
+  'Chaffing Dishes',
+  'Buffet Setup',
+];
+
+const EXCLUSION_CHIPS = [
+  'Venue Tables & Chairs',
+  'Alcoholic Drinks',
+  '18% GST',
+  'Generator / Backup Power',
+  'Transportation',
+];
 
 export function QuotationModal({
   enquiryId,
   existingQuotation,
   defaultGuestCount,
+  customerBudget,
   onClose,
   onSuccess,
 }: QuotationModalProps) {
@@ -219,6 +238,19 @@ export function QuotationModal({
                   Approx. ₹{pricePerPerson.toLocaleString('en-IN')}/person
                 </p>
               )}
+              {/* Customer budget comparison */}
+              {pricePerPerson !== null && customerBudget !== undefined && customerBudget > 0 && (
+                <p
+                  className="mt-1 text-xs font-medium"
+                  style={{
+                    color: numPrice <= customerBudget ? 'var(--color-success)' : 'var(--color-accent)',
+                  }}
+                >
+                  {numPrice <= customerBudget
+                    ? `✓ Within customer budget (₹${customerBudget.toLocaleString('en-IN')})`
+                    : `₹${(numPrice - customerBudget).toLocaleString('en-IN')} above customer budget`}
+                </p>
+              )}
             </div>
 
             <div>
@@ -275,6 +307,33 @@ export function QuotationModal({
               <label htmlFor="quote-inclusions" className="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">
                 Inclusions (Optional)
               </label>
+              {/* Quick-add chips */}
+              <div className="flex flex-wrap gap-1 mb-2">
+                {INCLUSION_CHIPS.map((chip) => {
+                  const alreadyAdded = inclusions.toLowerCase().includes(chip.toLowerCase());
+                  return (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => {
+                        if (!alreadyAdded) {
+                          setInclusions((prev) => prev ? `${prev}\n${chip}` : chip);
+                        }
+                      }}
+                      disabled={alreadyAdded}
+                      className="rounded-full px-2.5 py-0.5 text-[10px] font-medium border transition-colors"
+                      style={{
+                        backgroundColor: alreadyAdded ? 'var(--color-surface-hover)' : 'rgba(22,163,74,0.08)',
+                        color: alreadyAdded ? 'var(--color-ink-muted)' : 'var(--color-success)',
+                        borderColor: alreadyAdded ? 'var(--color-line)' : 'rgba(22,163,74,0.3)',
+                        opacity: alreadyAdded ? 0.5 : 1,
+                      }}
+                    >
+                      + {chip}
+                    </button>
+                  );
+                })}
+              </div>
               <textarea
                 id="quote-inclusions"
                 rows={3}
@@ -290,6 +349,33 @@ export function QuotationModal({
               <label htmlFor="quote-exclusions" className="block text-xs font-semibold uppercase tracking-wider text-ink-muted mb-1">
                 Exclusions (Optional)
               </label>
+              {/* Quick-add chips */}
+              <div className="flex flex-wrap gap-1 mb-2">
+                {EXCLUSION_CHIPS.map((chip) => {
+                  const alreadyAdded = exclusions.toLowerCase().includes(chip.toLowerCase());
+                  return (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => {
+                        if (!alreadyAdded) {
+                          setExclusions((prev) => prev ? `${prev}\n${chip}` : chip);
+                        }
+                      }}
+                      disabled={alreadyAdded}
+                      className="rounded-full px-2.5 py-0.5 text-[10px] font-medium border transition-colors"
+                      style={{
+                        backgroundColor: alreadyAdded ? 'var(--color-surface-hover)' : 'rgba(220,38,38,0.06)',
+                        color: alreadyAdded ? 'var(--color-ink-muted)' : 'var(--color-danger)',
+                        borderColor: alreadyAdded ? 'var(--color-line)' : 'rgba(220,38,38,0.3)',
+                        opacity: alreadyAdded ? 0.5 : 1,
+                      }}
+                    >
+                      + {chip}
+                    </button>
+                  );
+                })}
+              </div>
               <textarea
                 id="quote-exclusions"
                 rows={3}

@@ -194,33 +194,32 @@ describe('hard eligibility filters (ARCHITECTURE §6.2)', () => {
   });
 });
 
-describe('budget fit (ARCHITECTURE §6.3, ppb = ₹1,000)', () => {
-  it('awards full 30 when the caterer range ends within budget', () => {
+describe('budget fit (ppb = ₹1,000)', () => {
+  it('awards full 30 when priceMin is within budget', () => {
     expect(budgetFitScore(1000, 600, 1000)).toBe(30);
     expect(budgetFitScore(1000, 600, 900)).toBe(30);
+    expect(budgetFitScore(1000, 1000, 1200)).toBe(30);
+    expect(budgetFitScore(50, 15000, 200, 500)).toBe(30);
   });
 
-  it('awards 15 at the pmin = ppb knot of the spanning branch', () => {
-    expect(budgetFitScore(1000, 1000, 1200)).toBe(15);
+  it('awards partial 15 when priceMin exceeds budget up to 1.5x (expensive but possible)', () => {
+    expect(budgetFitScore(1000, 1050, 1300)).toBe(15);
+    expect(budgetFitScore(1000, 1200, 1400)).toBe(15);
+    expect(budgetFitScore(50, 15000, 400, 500)).toBe(15);
   });
 
-  it('interpolates linearly across the spanning branch', () => {
-    expect(budgetFitScore(1000, 900, 1100)).toBeCloseTo(22.5);
+  it('applies negative score impact (-10) when priceMin exceeds budget by more than 1.5x', () => {
+    expect(budgetFitScore(1000, 1600, 2000)).toBe(-10);
+    expect(budgetFitScore(50, 15000, 600, 800)).toBe(-10);
   });
 
-  it('interpolates across the tolerance branch above budget', () => {
-    expect(budgetFitScore(1000, 1050, 1300)).toBeCloseTo(10);
-  });
-
-  it('reaches 0 at exactly 1.15 × ppb and beyond', () => {
-    expect(budgetFitScore(1000, 1150, 1300)).toBe(0);
-    expect(budgetFitScore(1000, 1151, 1300)).toBe(0);
-  });
-
-  it('scores 0 when pricing is missing', () => {
+  it('scores 0 when pricing is missing (neutral)', () => {
     expect(budgetFitScore(1000, null, 900)).toBe(0);
-    expect(budgetFitScore(1000, 600, null)).toBe(0);
     expect(budgetFitScore(1000, null, null)).toBe(0);
+  });
+
+  it('awards full 30 when only priceMin is known and is within budget', () => {
+    expect(budgetFitScore(1000, 600, null)).toBe(30);
   });
 });
 

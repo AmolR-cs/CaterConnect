@@ -11,13 +11,21 @@ import {
   type CatererAttributes,
   type CatererProfileRow,
 } from '../repositories/caterers.js';
-import { notFoundError } from '../middleware/errors.js';
-import { withTransaction } from '../db/pool.js';
+import { conflictError, notFoundError } from '../middleware/errors.js';
+import { pool, withTransaction } from '../db/pool.js';
+import { appendStatusHistory } from '../repositories/enquiries.js';
 
 export interface PackageSummary {
   name: string;
   pricePerPlate?: number;
   highlights?: string[];
+}
+
+export interface ProfileChecklistItem {
+  key: string;
+  label: string;
+  completed: boolean;
+  help: string;
 }
 
 export interface PublicCaterer {
@@ -29,8 +37,8 @@ export interface PublicCaterer {
   cuisines: string[];
   eventTypes: string[];
   mealTypes: string[];
-  capacityMin: number;
-  capacityMax: number;
+  capacityMin: number | null;
+  capacityMax: number | null;
   priceMinPp: number | null;
   priceMaxPp: number | null;
   advanceNoticeDays: number | null;
@@ -44,7 +52,9 @@ export interface PublicCatererDetail extends PublicCaterer {
 
 export interface OwnCatererProfile extends PublicCatererDetail {
   moderationStatus: ModerationStatus;
+  moderationReason: string | null;
   profileCompletion: number;
+  profileChecklist: ProfileChecklistItem[];
 }
 
 export interface CatererListResult {
@@ -155,16 +165,98 @@ export async function getCaterer(id: number): Promise<PublicCatererDetail> {
   return toDetail(row, attributes.get(id)!);
 }
 
+export function buildProfileChecklist(
+  row: CatererProfileRow,
+  attributes: CatererAttributes
+): ProfileChecklistItem[] {
+  const hasCapacity =
+    row.capacity_min != null &&
+    row.capacity_max != null &&
+    !(row.capacity_min === 1 && row.capacity_max === 1 && row.intro == null);
+
+  return [
+    {
+      key: 'tagline',
+      label: 'Business tagline',
+      completed: Boolean(row.tagline),
+      help: 'Add a short punchy tagline summarizing your culinary style.',
+    },
+    {
+      key: 'intro',
+      label: 'Introduction story',
+      completed: Boolean(row.intro),
+      help: 'Describe your background, specialty dishes, and catering history.',
+    },
+    {
+      key: 'imagePath',
+      label: 'Business / food cover photo',
+      completed: Boolean(row.image_path),
+      help: 'Upload an image showcasing your catering setup or signature platters.',
+    },
+    {
+      key: 'capacity',
+      label: 'Guest capacity range',
+      completed: hasCapacity,
+      help: 'Set minimum and maximum guest counts you can comfortably cater.',
+    },
+    {
+      key: 'pricing',
+      label: 'Price range per plate',
+      completed: row.price_min_pp != null && row.price_max_pp != null,
+      help: 'Set your starting and top-end per-plate rates.',
+    },
+    {
+      key: 'serviceAreas',
+      label: 'Service coverage areas',
+      completed: attributes.serviceAreas.length >= 1,
+      help: 'List the cities where your catering team operates.',
+    },
+    {
+      key: 'cuisines',
+      label: 'Supported cuisines',
+      completed: attributes.cuisines.length >= 1,
+      help: 'Select the cuisines your kitchen specializes in.',
+    },
+    {
+      key: 'advanceNotice',
+      label: 'Advance booking notice',
+      completed: row.advance_notice_days != null,
+      help: 'Specify minimum days needed to prepare for an event.',
+    },
+    {
+      key: 'packages',
+      label: 'Sample menus & packages',
+      completed: hasPackages(row.packages),
+      help: 'Add at least one sample buffet, thali, or banquet package.',
+    },
+  ];
+}
+
 export async function getOwnProfile(userId: number): Promise<OwnCatererProfile> {
   const row = await findCatererProfileByUserId(userId);
   if (!row) {
     throw notFoundError('Caterer profile not found.');
   }
   const attributes = await findAttributesForCaterers([userId]);
+  const userAttrs = attributes.get(userId)!;
+  const checklist = buildProfileChecklist(row, userAttrs);
+  const completedChecks = checklist.filter((c) => c.completed).length;
+  const completionPercentage = Math.round((completedChecks / checklist.length) * 100);
+
+  const [historyRows] = await pool.query<import('mysql2/promise').RowDataPacket[]>(
+    `SELECT reason, to_status FROM status_history
+      WHERE entity_type = 'CATERER_PROFILE' AND entity_id = ?
+      ORDER BY id DESC LIMIT 1`,
+    [userId]
+  );
+  const moderationReason = (historyRows[0]?.reason as string) ?? null;
+
   return {
-    ...toDetail(row, attributes.get(userId)!),
+    ...toDetail(row, userAttrs),
     moderationStatus: row.moderation_status,
-    profileCompletion: profileCompletion(row, attributes.get(userId)!),
+    moderationReason,
+    profileCompletion: completionPercentage,
+    profileChecklist: checklist,
   };
 }
 
@@ -176,6 +268,7 @@ export async function updateOwnProfile(userId: number, input: CatererProfileInpu
         businessName: input.businessName,
         tagline: input.tagline ?? null,
         intro: input.intro ?? null,
+        imagePath: input.imagePath,
         baseCity: input.baseCity,
         capacityMin: input.capacityMin,
         capacityMax: input.capacityMax,
@@ -191,6 +284,37 @@ export async function updateOwnProfile(userId: number, input: CatererProfileInpu
         mealTypes: [...new Set(input.mealTypes)],
       } satisfies CatererAttributes,
       connection
+    );
+  });
+
+  return getOwnProfile(userId);
+}
+
+export async function resubmitOwnProfile(userId: number): Promise<OwnCatererProfile> {
+  const row = await findCatererProfileByUserId(userId);
+  if (!row) {
+    throw notFoundError('Caterer profile not found.');
+  }
+
+  if (row.moderation_status !== 'SUSPENDED') {
+    throw conflictError(
+      `Only suspended profiles can be resubmitted for review. Current status is ${row.moderation_status}.`
+    );
+  }
+
+  await withTransaction(async (connection) => {
+    await connection.query(
+      `UPDATE caterer_profiles SET moderation_status = 'PENDING_REVIEW' WHERE user_id = ?`,
+      [userId]
+    );
+    await appendStatusHistory(
+      'CATERER_PROFILE',
+      userId,
+      'SUSPENDED',
+      'PENDING_REVIEW',
+      userId,
+      connection,
+      'Profile resubmitted by caterer for review.'
     );
   });
 

@@ -1,5 +1,5 @@
 import { FileCheck, Info, Loader2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Button } from '../../components/ui/Button';
@@ -7,6 +7,8 @@ import { StatusBadge } from '../../components/ui/StatusBadge';
 import { ApiError } from '../../lib/api';
 import { fetchAgreements, type AgreementDto } from '../../lib/workflow';
 import { CancelAgreementModal } from './CancelAgreementModal';
+
+type AgreementFilter = 'all' | 'active' | 'cancelled';
 
 function formatDisplayDate(dateStr: string): string {
   const date = new Date(dateStr);
@@ -23,7 +25,18 @@ export function AgreementsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedForCancel, setSelectedForCancel] = useState<number | null>(null);
+  const [agreementFilter, setAgreementFilter] = useState<AgreementFilter>('all');
   const [reloadKey, setReloadKey] = useState(0);
+
+  const filteredAgreements = useMemo(() => {
+    if (agreementFilter === 'active') {
+      return agreements.filter((a) => a.status === 'ACCEPTED');
+    }
+    if (agreementFilter === 'cancelled') {
+      return agreements.filter((a) => a.status === 'CANCELLED');
+    }
+    return agreements;
+  }, [agreements, agreementFilter]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -35,6 +48,7 @@ export function AgreementsPage() {
         setAgreements(data);
       })
       .catch((err: unknown) => {
+        if (controller.signal.aborted) return;
         if (err instanceof ApiError) {
           setError(err.message);
         } else {
@@ -42,7 +56,9 @@ export function AgreementsPage() {
         }
       })
       .finally(() => {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       });
 
     return () => controller.abort();
@@ -66,6 +82,37 @@ export function AgreementsPage() {
           CaterConnect agreements record application-level commitment to quoted terms. They do not constitute formal legal contracts.
         </span>
       </div>
+
+      {/* Filter Tabs */}
+      {agreements.length > 0 && (() => {
+        const activeCount = agreements.filter((a) => a.status === 'ACCEPTED').length;
+        const cancelledCount = agreements.filter((a) => a.status === 'CANCELLED').length;
+        return (
+          <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Agreement status filter">
+            {([
+              { key: 'all' as const, label: `All (${agreements.length})` },
+              { key: 'active' as const, label: `Active (${activeCount})` },
+              { key: 'cancelled' as const, label: `Cancelled (${cancelledCount})` },
+            ] as const).map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={agreementFilter === key}
+                onClick={() => setAgreementFilter(key)}
+                className="min-h-9 rounded-[var(--radius-sm)] px-3.5 text-xs font-semibold transition-all"
+                style={
+                  agreementFilter === key
+                    ? { backgroundColor: 'var(--color-primary)', color: 'var(--color-canvas)' }
+                    : { backgroundColor: 'var(--color-surface-hover)', color: 'var(--color-ink-muted)' }
+                }
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        );
+      })()}
 
       <div className="mt-8">
         {loading ? (
@@ -107,9 +154,18 @@ export function AgreementsPage() {
               </Link>
             </div>
           </div>
+        ) : filteredAgreements.length === 0 ? (
+          <div className="rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] p-10 text-center shadow-card">
+            <h2 className="font-display text-lg font-semibold text-ink">
+              No {agreementFilter} agreements
+            </h2>
+            <p className="mt-1 text-xs text-ink-muted">
+              Try switching tabs to view other agreement statuses.
+            </p>
+          </div>
         ) : (
           <div className="space-y-4">
-            {agreements.map((agreement) => (
+            {filteredAgreements.map((agreement) => (
               <article
                 key={agreement.id}
                 className={`rounded-[var(--radius-md)] border p-5 shadow-card transition-shadow ${

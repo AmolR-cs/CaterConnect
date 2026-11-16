@@ -26,3 +26,6 @@ coverage/
 
 # Vite cache
 .vite/
+
+# User-uploaded business images
+server/uploads/

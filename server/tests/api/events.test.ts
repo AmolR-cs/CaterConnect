@@ -192,15 +192,17 @@ describe('events API authorization', () => {
     expect(create.status).toBe(401);
   });
 
-  it('forbids caterers from the customer-only events routes', async () => {
+  it('allows caterers to access events routes as part of their customer workspace (P1 approved change)', async () => {
+    // Priority 1 decision: caterers can browse the marketplace and submit enquiries as customers.
+    // Events routes are allowed for CATERER role — they are no longer customer-only.
     const cookie = await register({ ...CATERER_BASE, email: 'caterer.rbac@example.com', businessName: 'RBAC Caterers', baseCity: 'Mumbai' });
 
     const list = await request(app).get('/api/events').set('Cookie', cookie);
-    expect(list.status).toBe(403);
-    expect(list.body.error.code).toBe('FORBIDDEN');
+    expect(list.status).toBe(200);
 
     const create = await request(app).post('/api/events').set('Cookie', cookie).send(fullEventPayload());
-    expect(create.status).toBe(403);
+    // 201 created (customer_profiles row is auto-provisioned for caterer users)
+    expect(create.status).toBe(201);
   });
 
   it('hides another customer\u2019s event behind 404 on read, update, delete, and recommendations', async () => {

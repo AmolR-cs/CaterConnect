@@ -150,19 +150,42 @@ export function ResultsPage() {
         ) : (
           <>
             <div className="grid gap-6 lg:grid-cols-2">
-              {result.results.map((item) => (
-                <RecommendationCard
-                  key={item.catererId}
-                  item={item}
-                  daysUntilEvent={daysUntil}
-                  compareSelected={selectedIds.includes(item.catererId)}
-                  compareDisabled={
-                    !selectedIds.includes(item.catererId) && selectedItems.length >= MAX_COMPARE
-                  }
-                  onToggleCompare={toggleCompare}
-                  onSendEnquiry={setEnquiryTarget}
-                />
-              ))}
+              {result.results.map((item) => {
+                const guestCount = result.event.guestCount;
+                const guestSuffix = guestCount ? ` for ${guestCount} guests` : '';
+                const costText =
+                  item.estimatedMinCost != null
+                    ? item.estimatedMaxCost != null && item.estimatedMaxCost !== item.estimatedMinCost
+                      ? `Est. ₹${item.estimatedMinCost.toLocaleString('en-IN')}–₹${item.estimatedMaxCost.toLocaleString('en-IN')}${guestSuffix}`
+                      : `Est. ₹${item.estimatedMinCost.toLocaleString('en-IN')}${guestSuffix}`
+                    : 'Price on request';
+
+                return (
+                  <div key={item.catererId} className="flex flex-col">
+                    <RecommendationCard
+                      item={item}
+                      daysUntilEvent={daysUntil}
+                      compareSelected={selectedIds.includes(item.catererId)}
+                      compareDisabled={
+                        !selectedIds.includes(item.catererId) && selectedItems.length >= MAX_COMPARE
+                      }
+                      onToggleCompare={toggleCompare}
+                      onSendEnquiry={setEnquiryTarget}
+                    />
+                    <div
+                      className="mt-2 flex flex-wrap items-center justify-between gap-1 px-1 text-sm font-semibold"
+                      style={{ color: 'var(--color-primary)' }}
+                    >
+                      <span>Estimated cost: {costText}</span>
+                      {item.estimatedMinCost != null && (
+                        <span className="text-xs font-normal" style={{ color: 'var(--color-ink-muted)' }}>
+                          (Estimate only, not a confirmed price)
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
             {selectedItems.length > 0 && (

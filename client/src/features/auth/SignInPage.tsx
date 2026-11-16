@@ -1,3 +1,4 @@
+import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -7,6 +8,29 @@ import { loginSchema } from '@caterconnect/shared';
 import { buttonClasses } from '../../components/ui/buttonStyles';
 import { ApiError } from '../../lib/api';
 import { safeRedirectTarget, useAuth } from '../../lib/auth';
+
+const DEMO_ACCOUNTS = [
+  {
+    role: 'Customer',
+    email: 'customer@demo.caterconnect.test',
+    password: 'Customer@1234',
+  },
+  {
+    role: 'Annapurna Bhavan',
+    email: 'annapurna-bhavan@demo.caterconnect.test',
+    password: 'Caterer@1234',
+  },
+  {
+    role: 'Spice Route',
+    email: 'spice-route@demo.caterconnect.test',
+    password: 'Caterer@1234',
+  },
+  {
+    role: 'Admin',
+    email: 'admin@demo.caterconnect.test',
+    password: 'Admin@1234',
+  },
+] as const;
 
 /* Dark-theme form field classes */
 const inputClasses =
@@ -20,6 +44,7 @@ export function SignInPage() {
   const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showDemoAccounts, setShowDemoAccounts] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<'email' | 'password', string[]>>>(
     {}
   );
@@ -169,6 +194,104 @@ export function SignInPage() {
               {submitting ? 'Signing in…' : 'Sign in'}
             </button>
           </form>
+
+          {import.meta.env.DEV && (
+            <div
+              className="mt-6 rounded-[var(--radius-md)] p-3 text-xs"
+              style={{
+                backgroundColor: 'var(--color-surface)',
+                border: '1px solid var(--color-warning)',
+                color: 'var(--color-ink-muted)',
+              }}
+            >
+              <button
+                type="button"
+                onClick={() => setShowDemoAccounts((open) => !open)}
+                className="flex w-full items-center justify-between font-medium transition-colors cursor-pointer"
+                style={{ color: 'var(--color-warning)' }}
+                aria-expanded={showDemoAccounts}
+              >
+                <span>Demo Accounts (Development Only)</span>
+                <ChevronDown
+                  size={15}
+                  className={`transition-transform duration-200 ${
+                    showDemoAccounts ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              {showDemoAccounts && (
+                <div className="mt-3 overflow-hidden rounded-[var(--radius-sm)] border border-[var(--color-line)]">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr
+                        style={{
+                          backgroundColor: 'var(--color-surface-raised)',
+                          borderBottom: '1px solid var(--color-line)',
+                          color: 'var(--color-ink)',
+                        }}
+                      >
+                        <th className="px-2.5 py-1.5 font-semibold">Account</th>
+                        <th className="px-2.5 py-1.5 font-semibold">Email</th>
+                        <th className="px-2.5 py-1.5 font-semibold">Password</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--color-line)]">
+                      {DEMO_ACCOUNTS.map((acc) => (
+                        <tr
+                          key={acc.email}
+                          onClick={() => {
+                            setEmail(acc.email);
+                            setPassword(acc.password);
+                            setFieldErrors({});
+                            setFormError(null);
+                          }}
+                          className="cursor-pointer transition-colors"
+                          style={{ color: 'var(--color-ink-muted)' }}
+                          onMouseEnter={(e) => {
+                            (e.currentTarget as HTMLTableRowElement).style.backgroundColor =
+                              'var(--color-surface-hover)';
+                            (e.currentTarget as HTMLTableRowElement).style.color =
+                              'var(--color-ink)';
+                          }}
+                          onMouseLeave={(e) => {
+                            (e.currentTarget as HTMLTableRowElement).style.backgroundColor =
+                              'transparent';
+                            (e.currentTarget as HTMLTableRowElement).style.color =
+                              'var(--color-ink-muted)';
+                          }}
+                          title="Click to fill credentials"
+                        >
+                          <td
+                            className="px-2.5 py-2 font-medium"
+                            style={{ color: 'var(--color-primary)' }}
+                          >
+                            {acc.role}
+                          </td>
+                          <td className="px-2.5 py-2 font-mono text-[11px] truncate max-w-[130px]">
+                            {acc.email}
+                          </td>
+                          <td className="px-2.5 py-2 font-mono text-[11px]">
+                            {acc.password}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <div
+                    className="p-1.5 text-center text-[10px]"
+                    style={{
+                      backgroundColor: 'var(--color-surface-raised)',
+                      borderTop: '1px solid var(--color-line)',
+                      color: 'var(--color-ink-faint)',
+                    }}
+                  >
+                    Click any row to auto-fill credentials
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <p className="mt-6 text-center text-sm" style={{ color: 'var(--color-ink-muted)' }}>

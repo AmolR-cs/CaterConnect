@@ -243,4 +243,47 @@ describe('Event wizard', () => {
       await screen.findByRole('heading', { name: 'Sign in to CaterConnect' })
     ).toBeInTheDocument();
   });
+
+  it('calculates live per-plate budget and applies quick budget presets in Step 3', async () => {
+    const eventDate = futureDate(45);
+    signedIn({});
+
+    renderAt('/events/new');
+    await flushSessionCheck();
+
+    // Step 0: Event details
+    fireEvent.change(screen.getByLabelText('Event type'), { target: { value: 'Anniversary' } });
+    fireEvent.change(screen.getByLabelText('Event date'), { target: { value: eventDate } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+    // Step 1: 100 guests in Bengaluru
+    fireEvent.change(screen.getByLabelText('Event city'), { target: { value: 'Bengaluru' } });
+    fireEvent.change(screen.getByLabelText('Number of guests'), { target: { value: '100' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+    // Step 2: South Indian, Vegetarian
+    fireEvent.change(screen.getByLabelText('Cuisine'), { target: { value: 'South Indian' } });
+    fireEvent.change(screen.getByLabelText('Meal preference'), { target: { value: 'Vegetarian' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+    // Step 3: Presets should appear for 100 guests
+    expect(screen.getByText(/Quick estimate presets for 100 guests:/)).toBeInTheDocument();
+
+    // Click standard preset button (₹550 * 100 = ₹55,000)
+    const standardPresetBtn = screen.getByRole('button', {
+      name: /Standard \(~₹550\/plate → ₹55,000\)/,
+    });
+    fireEvent.click(standardPresetBtn);
+
+    const budgetInput = screen.getByLabelText('Maximum budget');
+    expect(budgetInput).toHaveValue(55000);
+
+    // Live per-plate breakdown should show ~₹550 / plate in both the calculation card and the review summary
+    const perPlateElements = screen.getAllByText('~₹550 / plate');
+    expect(perPlateElements.length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/₹55,000 total across 100 guests/)).toBeInTheDocument();
+
+    // Review Summary also includes Estimated per plate
+    expect(screen.getByText('Estimated per plate')).toBeInTheDocument();
+  });
 });

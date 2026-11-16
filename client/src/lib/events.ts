@@ -40,6 +40,8 @@ export interface RecommendationItem {
   capacityMax: number;
   priceMinPp: number | null;
   priceMaxPp: number | null;
+  estimatedMinCost?: number | null;
+  estimatedMaxCost?: number | null;
   advanceNoticeDays: number | null;
   imagePath: string | null;
   score: number;

@@ -24,10 +24,11 @@ function parseIdParam(): RequestHandler {
 /** Customer-owned event CRUD and recommendations. Every route requires a signed-in customer. */
 export const eventsRouter = Router();
 
-eventsRouter.use(requireAuth, requireRole('CUSTOMER'));
+eventsRouter.use(requireAuth);
 
 eventsRouter.get(
   '/',
+  requireRole('CUSTOMER', 'CATERER'),
   validateQuery(eventQuerySchema),
   asyncHandler(async (req, res) => {
     const events = await eventService.listEvents(req.user!.id, req.validatedQuery as EventQuery);
@@ -37,6 +38,7 @@ eventsRouter.get(
 
 eventsRouter.post(
   '/',
+  requireRole('CUSTOMER', 'CATERER'),
   validateBody(eventPayloadSchema),
   asyncHandler(async (req, res) => {
     const event = await eventService.createEvent(req.user!.id, req.body as EventPayload);
@@ -46,6 +48,7 @@ eventsRouter.post(
 
 eventsRouter.get(
   '/:id/recommendations',
+  requireRole('CUSTOMER', 'CATERER'),
   parseIdParam(),
   validateQuery(recommendationQuerySchema),
   asyncHandler(async (req, res) => {
@@ -60,6 +63,7 @@ eventsRouter.get(
 
 eventsRouter.get(
   '/:id',
+  requireRole('CUSTOMER', 'CATERER'),
   parseIdParam(),
   asyncHandler(async (req, res) => {
     const event = await eventService.getEvent(req.user!.id, Number(req.params.id));
@@ -69,6 +73,7 @@ eventsRouter.get(
 
 eventsRouter.put(
   '/:id',
+  requireRole('CUSTOMER', 'CATERER'),
   parseIdParam(),
   validateBody(eventPayloadSchema),
   asyncHandler(async (req, res) => {
@@ -83,6 +88,7 @@ eventsRouter.put(
 
 eventsRouter.delete(
   '/:id',
+  requireRole('CUSTOMER', 'CATERER'),
   parseIdParam(),
   asyncHandler(async (req, res) => {
     const result = await eventService.deleteEvent(req.user!.id, Number(req.params.id));

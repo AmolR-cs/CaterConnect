@@ -191,4 +191,31 @@ describe('Caterer Dashboard', () => {
     expect(screen.getByText('Riya Sharma')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Incoming Enquiries/i })).toHaveAttribute('href', '/enquiries');
   });
+
+  it('renders profile strength, pipeline value, and enquiry filter tabs (P7 enhancements)', async () => {
+    signedInAs(CATERER, [
+      ['/api/caterers/profile', () => jsonResponse(200, { data: MOCK_CATERER_PROFILE })],
+      ['/api/enquiries', () => jsonResponse(200, { data: MOCK_ENQUIRIES })],
+      ['/api/agreements', () => jsonResponse(200, { data: MOCK_AGREEMENTS })],
+    ]);
+
+    renderAt('/dashboard');
+
+    // Profile strength card
+    expect(await screen.findByText('Profile Strength')).toBeInTheDocument();
+    expect(screen.getByText('85%')).toBeInTheDocument();
+    expect(screen.getByText('Business tagline')).toBeInTheDocument();
+
+    // Pipeline value: active enquiry (2,50,000) + accepted agreement (2,20,000) = 4,70,000
+    expect(screen.getByText('Pipeline Value')).toBeInTheDocument();
+    expect(screen.getByText('₹4,70,000')).toBeInTheDocument();
+
+    // Enquiry tabs
+    expect(screen.getByRole('tab', { name: 'All (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'New (1)' })).toBeInTheDocument();
+
+    // Per-plate budget and quick action
+    expect(screen.getByText(/~₹1,250\/plate/)).toBeInTheDocument();
+    expect(screen.getByText(/Prepare Quote/)).toBeInTheDocument();
+  });
 });

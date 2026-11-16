@@ -83,6 +83,7 @@ export const catererProfileSchema = z
     priceMinPp: optionalInt(CATERER_PROFILE_CONSTRAINTS.priceMax),
     priceMaxPp: optionalInt(CATERER_PROFILE_CONSTRAINTS.priceMax),
     advanceNoticeDays: optionalInt(CATERER_PROFILE_CONSTRAINTS.noticeDaysMax),
+    imagePath: z.string().trim().max(500).nullable().optional(),
     packages: z.array(packageSchema).max(CATERER_PROFILE_CONSTRAINTS.maxPackages).nullable().optional(),
   })
   .superRefine((value, ctx) => {

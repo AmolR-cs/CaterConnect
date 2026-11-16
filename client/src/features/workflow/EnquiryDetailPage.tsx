@@ -2,6 +2,7 @@ import {
   AlertCircle,
   ArrowLeft,
   Calendar,
+  Check,
   History,
   Info,
   Loader2,
@@ -266,6 +267,74 @@ export function EnquiryDetailPage() {
           Back to all enquiries
         </Link>
       </div>
+
+      {/* Booking Lifecycle Stepper */}
+      {(() => {
+        const steps = [
+          { key: 'received', label: 'Enquiry Received' },
+          { key: 'quoted', label: 'Quotation Prepared' },
+          { key: 'negotiation', label: 'Negotiation' },
+          { key: 'confirmed', label: 'Confirmed Booking' },
+        ] as const;
+
+        let activeIndex = 0;
+        if (['ACCEPTED'].includes(enquiry.status) || enquiry.agreement) {
+          activeIndex = 3;
+        } else if (enquiry.notes.length > 0 && currentQuotation) {
+          activeIndex = 2;
+        } else if (currentQuotation || enquiry.status === 'QUOTED') {
+          activeIndex = 1;
+        }
+
+        return (
+          <nav
+            aria-label="Booking lifecycle"
+            className="rounded-[var(--radius-md)] border border-line bg-[var(--color-surface-raised)] p-4 shadow-card"
+          >
+            <div className="flex items-center justify-between">
+              {steps.map((step, i) => (
+                <div key={step.key} className="flex items-center flex-1 last:flex-none">
+                  <div className="flex flex-col items-center gap-1">
+                    <div
+                      className="flex h-7 w-7 items-center justify-center rounded-full text-xs font-bold transition-colors"
+                      style={{
+                        backgroundColor: i <= activeIndex
+                          ? 'var(--color-primary)'
+                          : 'var(--color-surface-hover)',
+                        color: i <= activeIndex
+                          ? 'var(--color-canvas)'
+                          : 'var(--color-ink-muted)',
+                      }}
+                    >
+                      {i < activeIndex ? <Check size={14} /> : i + 1}
+                    </div>
+                    <span
+                      className="text-[10px] font-semibold text-center max-w-[80px] leading-tight"
+                      style={{
+                        color: i <= activeIndex
+                          ? 'var(--color-primary)'
+                          : 'var(--color-ink-muted)',
+                      }}
+                    >
+                      {step.label}
+                    </span>
+                  </div>
+                  {i < steps.length - 1 && (
+                    <div
+                      className="flex-1 h-0.5 mx-2 rounded-full"
+                      style={{
+                        backgroundColor: i < activeIndex
+                          ? 'var(--color-primary)'
+                          : 'var(--color-line)',
+                      }}
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          </nav>
+        );
+      })()}
 
       {/* Main Header */}
       <section className="rounded-[var(--radius-lg)] border border-line bg-[var(--color-surface-raised)] p-6 shadow-card sm:p-8">
@@ -669,6 +738,7 @@ export function EnquiryDetailPage() {
           enquiryId={enquiry.id}
           existingQuotation={editingQuotation}
           defaultGuestCount={enquiry.event.guestCount}
+          customerBudget={enquiry.event.maxBudget}
           onClose={() => setQuotationModalOpen(false)}
           onSuccess={() => {
             setActionSuccess('Quotation submitted successfully.');

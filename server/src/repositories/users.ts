@@ -67,8 +67,8 @@ export async function createUserWithProfile(
   } else {
     await connection.query(
       `INSERT INTO caterer_profiles (user_id, business_name, base_city, capacity_min, capacity_max)
-       VALUES (?, ?, ?, ?, ?)`,
-      [userId, profile.businessName, profile.baseCity, 1, 1]
+       VALUES (?, ?, ?, NULL, NULL)`,
+      [userId, profile.businessName, profile.baseCity]
     );
   }
 

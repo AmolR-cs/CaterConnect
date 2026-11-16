@@ -10,8 +10,8 @@ export interface CatererSummary {
   cuisines: string[];
   eventTypes: string[];
   mealTypes: string[];
-  capacityMin: number;
-  capacityMax: number;
+  capacityMin: number | null;
+  capacityMax: number | null;
   priceMinPp: number | null;
   priceMaxPp: number | null;
   advanceNoticeDays: number | null;

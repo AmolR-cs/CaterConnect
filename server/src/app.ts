@@ -1,3 +1,4 @@
+import path from 'node:path';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
@@ -15,6 +16,7 @@ import { healthRouter } from './routes/health.js';
 import { quotationsRouter } from './routes/quotations.js';
 import { adminRouter } from './routes/admin.js';
 import notificationsRouter from './routes/notifications.js';
+import workspacesRouter from './routes/workspaces.js';
 
 export function createApp(): express.Express {
   const app = express();
@@ -30,8 +32,12 @@ export function createApp(): express.Express {
       credentials: true,
     })
   );
+  app.use('/api/caterers/profile/image', express.json({ limit: '10mb' }));
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
+
+  const uploadsDir = path.resolve(process.cwd(), 'uploads');
+  app.use('/uploads', express.static(uploadsDir));
 
   app.use(
     '/api',
@@ -54,6 +60,7 @@ export function createApp(): express.Express {
   app.use('/api/agreements', agreementsRouter);
   app.use('/api/admin', adminRouter);
   app.use('/api/notifications', notificationsRouter);
+  app.use('/api/me', workspacesRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -12,6 +12,13 @@ export interface PackageSummary {
   highlights?: string[];
 }
 
+export interface ProfileChecklistItem {
+  key: string;
+  label: string;
+  completed: boolean;
+  help: string;
+}
+
 export interface OwnCatererProfile {
   id: number;
   businessName: string;
@@ -22,15 +29,17 @@ export interface OwnCatererProfile {
   cuisines: string[];
   eventTypes: string[];
   mealTypes: string[];
-  capacityMin: number;
-  capacityMax: number;
+  capacityMin: number | null;
+  capacityMax: number | null;
   priceMinPp: number | null;
   priceMaxPp: number | null;
   advanceNoticeDays: number | null;
   imagePath: string | null;
   packages: PackageSummary[];
   moderationStatus: ModerationStatus;
+  moderationReason?: string | null;
   profileCompletion: number;
+  profileChecklist?: ProfileChecklistItem[];
 }
 
 export interface PublicCaterer {
@@ -42,8 +51,8 @@ export interface PublicCaterer {
   cuisines: string[];
   eventTypes: string[];
   mealTypes: string[];
-  capacityMin: number;
-  capacityMax: number;
+  capacityMin: number | null;
+  capacityMax: number | null;
   priceMinPp: number | null;
   priceMaxPp: number | null;
   advanceNoticeDays: number | null;
@@ -68,6 +77,25 @@ export function updateOwnCatererProfile(
   return api<OwnCatererProfile>('/api/caterers/profile', {
     method: 'PUT',
     body: payload,
+  });
+}
+
+export function uploadCatererImage(image: string): Promise<{ imagePath: string }> {
+  return api<{ imagePath: string }>('/api/caterers/profile/image', {
+    method: 'POST',
+    body: { image },
+  });
+}
+
+export function deleteCatererImage(): Promise<{ ok: boolean }> {
+  return api<{ ok: boolean }>('/api/caterers/profile/image', {
+    method: 'DELETE',
+  });
+}
+
+export function resubmitCatererProfile(): Promise<OwnCatererProfile> {
+  return api<OwnCatererProfile>('/api/caterers/profile/resubmit', {
+    method: 'POST',
   });
 }
 

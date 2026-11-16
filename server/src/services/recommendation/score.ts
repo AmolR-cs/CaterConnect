@@ -1,30 +1,71 @@
-import { BUDGET_FIT_TOLERANCE, SCORE_FACTOR_ORDER, SCORE_WEIGHTS } from '@caterconnect/shared';
+import { SCORE_FACTOR_ORDER, SCORE_WEIGHTS } from '@caterconnect/shared';
 import type { EventRequirements, ScoreFactors } from '@caterconnect/shared';
 
 import { includesCaseInsensitive } from './filters.js';
 import type { RecommendationCandidate } from './types.js';
 
 /**
- * Budget fit out of 30 (ARCHITECTURE.md §6.3). Missing pricing scores 0 — never a boost.
- * `pricePerPlateBudget` = max_budget / guest_count.
+ * Budget fit factor out of 30:
+ * - If caterer has no price data (priceMinPp === null): neutral (0)
+ * - If priceMinPp * guestCount <= maxBudget: full positive score (30, budget-friendly)
+ * - If priceMinPp * guestCount > maxBudget * 1.5: negative score impact (-10, clearly over budget)
+ * - If priceMinPp * guestCount > maxBudget but priceMaxPp * guestCount >= maxBudget * 0.5: partial (15, expensive but possible)
  */
 export function budgetFitScore(
   pricePerPlateBudget: number,
   priceMinPp: number | null,
   priceMaxPp: number | null
+): number;
+export function budgetFitScore(
+  guestCount: number,
+  maxBudget: number,
+  priceMinPp: number | null,
+  priceMaxPp: number | null
+): number;
+export function budgetFitScore(
+  arg1: number,
+  arg2: number | null,
+  arg3: number | null,
+  arg4?: number | null
 ): number {
-  const max = SCORE_WEIGHTS.budgetFit;
-  if (priceMinPp === null || priceMaxPp === null) return 0;
+  let guestCount: number;
+  let maxBudget: number;
+  let priceMinPp: number | null;
+  let priceMaxPp: number | null;
 
-  if (priceMaxPp <= pricePerPlateBudget) return max;
-
-  if (priceMinPp <= pricePerPlateBudget) {
-    return max / 2 + (max / 2) * ((pricePerPlateBudget - priceMinPp) / (priceMaxPp - priceMinPp));
+  if (arg4 !== undefined) {
+    guestCount = arg1;
+    maxBudget = arg2 ?? 0;
+    priceMinPp = arg3;
+    priceMaxPp = arg4;
+  } else {
+    guestCount = 1;
+    maxBudget = arg1;
+    priceMinPp = arg2;
+    priceMaxPp = arg3;
   }
 
-  const tolerance = BUDGET_FIT_TOLERANCE * pricePerPlateBudget;
-  if (priceMinPp <= tolerance) {
-    return (max / 2) * ((tolerance - priceMinPp) / (BUDGET_FIT_TOLERANCE - 1) / pricePerPlateBudget);
+  // If caterer has no price data (priceMinPp === null): neutral (no score bonus/penalty)
+  if (priceMinPp === null) {
+    return 0;
+  }
+
+  const estimatedMinCost = priceMinPp * guestCount;
+  const estimatedMaxCost = priceMaxPp !== null ? priceMaxPp * guestCount : estimatedMinCost;
+
+  // If priceMinPp * guestCount <= maxBudget: full positive score (budget-friendly)
+  if (estimatedMinCost <= maxBudget) {
+    return SCORE_WEIGHTS.budgetFit;
+  }
+
+  // If priceMinPp * guestCount > maxBudget * 1.5: negative score impact (clearly over budget)
+  if (estimatedMinCost > maxBudget * 1.5) {
+    return -10;
+  }
+
+  // If priceMinPp * guestCount > maxBudget but priceMaxPp * guestCount >= maxBudget * 0.5: partial (expensive but possible)
+  if (estimatedMinCost > maxBudget && estimatedMaxCost >= maxBudget * 0.5) {
+    return SCORE_WEIGHTS.budgetFit / 2;
   }
 
   return 0;
@@ -139,10 +180,13 @@ export function scoreCandidate(
   requirements: EventRequirements,
   candidate: RecommendationCandidate
 ): { total: number; factors: ScoreFactors } {
-  const pricePerPlateBudget = requirements.maxBudget / requirements.guestCount;
-
   const factors: ScoreFactors = {
-    budgetFit: budgetFitScore(pricePerPlateBudget, candidate.priceMinPp, candidate.priceMaxPp),
+    budgetFit: budgetFitScore(
+      requirements.guestCount,
+      requirements.maxBudget,
+      candidate.priceMinPp,
+      candidate.priceMaxPp
+    ),
     location: locationScore(requirements, candidate),
     cuisineVersatility: cuisineVersatilityScore(candidate.cuisines, requirements.cuisine),
     eventTypeFocus: eventTypeFocusScore(candidate.eventTypes, requirements.eventType),

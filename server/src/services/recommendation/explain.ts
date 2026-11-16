@@ -7,10 +7,20 @@ import type { RecommendationCandidate } from './types.js';
 
 const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
 
-function phraseBudgetFit(requirements: EventRequirements, candidate: RecommendationCandidate, pricePerPlateBudget: number): string {
+function phraseBudgetFit(
+  requirements: EventRequirements,
+  candidate: RecommendationCandidate,
+  pricePerPlateBudget: number
+): string {
   const { priceMinPp, priceMaxPp } = candidate;
 
   if (priceMinPp === null || priceMaxPp === null) {
+    if (priceMinPp !== null) {
+      if (priceMinPp <= pricePerPlateBudget) {
+        return `Starting price within your ₹${inr.format(pricePerPlateBudget)} per-person budget`;
+      }
+      return `Starting price above your ₹${inr.format(pricePerPlateBudget)} per-person budget`;
+    }
     return 'Pricing needs confirmation';
   }
 
@@ -108,7 +118,7 @@ export function explainCandidate(
   const pricePerPlateBudget = requirements.maxBudget / requirements.guestCount;
 
   const reasons = SCORE_FACTOR_ORDER.map((key, index) => ({ key, index }))
-    .filter(({ key }) => factors[key] > 0)
+    .filter(({ key }) => (key === 'budgetFit' ? factors[key] !== 0 : factors[key] > 0))
     .sort((a, b) => SCORE_WEIGHTS[b.key] - SCORE_WEIGHTS[a.key] || a.index - b.index)
     .slice(0, EXPLAINED_FACTOR_LIMIT)
     .map(({ key }) => phraseFactor(key, requirements, candidate, pricePerPlateBudget));
@@ -116,9 +126,10 @@ export function explainCandidate(
   if (reasons.length < EXPLAINED_FACTOR_LIMIT) {
     if (
       (candidate.priceMinPp === null || candidate.priceMaxPp === null) &&
-      !reasons.includes('Pricing needs confirmation')
+      !reasons.includes('Pricing needs confirmation') &&
+      !reasons.includes('No pricing published — contact for a quote')
     ) {
-      reasons.push('Pricing needs confirmation');
+      reasons.push(candidate.priceMinPp === null ? 'No pricing published — contact for a quote' : 'Pricing needs confirmation');
     }
   }
 

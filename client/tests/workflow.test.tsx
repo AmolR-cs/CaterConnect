@@ -183,6 +183,22 @@ describe('Workflow: Enquiries List Page', () => {
     expect(screen.queryByText('Gourmet Kitchen')).not.toBeInTheDocument();
   });
 
+  it('filters enquiries using the search input (P7 enhancement)', async () => {
+    signedInAs(CUSTOMER, [
+      ['/api/enquiries', () => jsonResponse(200, { data: MOCK_ENQUIRIES_CUSTOMER })],
+    ]);
+
+    renderAt('/enquiries');
+
+    await screen.findAllByText('Royal Feast Caterers');
+
+    const searchInput = screen.getByLabelText(/Search enquiries/i);
+    fireEvent.change(searchInput, { target: { value: 'Gourmet' } });
+
+    expect(screen.getAllByText('Gourmet Kitchen').length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText('Royal Feast Caterers')).not.toBeInTheDocument();
+  });
+
   it('displays empty state when there are no enquiries', async () => {
     signedInAs(CUSTOMER, [
       ['/api/enquiries', () => jsonResponse(200, { data: [] })],
@@ -214,6 +230,12 @@ describe('Workflow: Enquiry Detail Page', () => {
     expect(screen.getByText('Can we include dessert options?')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Accept Quotation' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Decline Quotation' })).toBeInTheDocument();
+
+    // Verify P7 lifecycle stepper is rendered
+    expect(screen.getByRole('navigation', { name: /Booking lifecycle/i })).toBeInTheDocument();
+    expect(screen.getByText('Enquiry Received')).toBeInTheDocument();
+    expect(screen.getByText('Quotation Prepared')).toBeInTheDocument();
+    expect(screen.getByText('Confirmed Booking')).toBeInTheDocument();
   });
 
   it('allows customer to accept quotation with confirmation', async () => {
@@ -255,6 +277,15 @@ describe('Workflow: Agreements Page', () => {
     expect(screen.getByText('₹1,05,000')).toBeInTheDocument();
     expect(screen.getByText('ACCEPTED')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Cancel Agreement' })).toBeInTheDocument();
+
+    // Verify P7 filter tabs
+    expect(screen.getByRole('tab', { name: 'All (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Active (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Cancelled (0)' })).toBeInTheDocument();
+
+    // Clicking cancelled tab shows empty message
+    fireEvent.click(screen.getByRole('tab', { name: 'Cancelled (0)' }));
+    expect(screen.getByText('No cancelled agreements')).toBeInTheDocument();
   });
 
   it('shows empty state when no agreements exist', async () => {

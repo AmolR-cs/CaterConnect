@@ -12,6 +12,7 @@ import type {
 } from '@caterconnect/shared';
 
 import { conflictError, notFoundError, validationError } from '../middleware/errors.js';
+import { pool } from '../db/pool.js';
 import {
   findAllApprovedCaterers,
   findAttributesForCaterers,
@@ -61,6 +62,8 @@ export interface RecommendationItem {
   capacityMax: number;
   priceMinPp: number | null;
   priceMaxPp: number | null;
+  estimatedMinCost: number | null;
+  estimatedMaxCost: number | null;
   advanceNoticeDays: number | null;
   imagePath: string | null;
   /** Rounded 0–100 relevance match — never a rating. */
@@ -207,6 +210,12 @@ export async function createEvent(customerId: number, payload: EventPayload): Pr
     assertActivatable(payloadRequirements(payload), now);
   }
 
+  // Auto-provision a customer_profile for caterer users acting as customers
+  await pool.execute(
+    'INSERT IGNORE INTO customer_profiles (user_id) VALUES (?)',
+    [customerId]
+  );
+
   const id = await insertEvent(customerId, { ...payload, status });
   const row = await findEventById(id);
   return toEventDto(row!);
@@ -264,12 +273,16 @@ export async function deleteEvent(customerId: number, eventId: number): Promise<
 }
 
 function toCandidate(row: CatererProfileRow, attributes: CatererAttributes): RecommendationCandidate {
+  const serviceAreas = attributes.serviceAreas.includes(row.base_city)
+    ? attributes.serviceAreas
+    : [row.base_city, ...attributes.serviceAreas];
+
   return {
     id: row.user_id,
     businessName: row.business_name,
     baseCity: row.base_city,
-    capacityMin: row.capacity_min,
-    capacityMax: row.capacity_max,
+    capacityMin: row.capacity_min ?? 0,
+    capacityMax: row.capacity_max ?? 0,
     priceMinPp: row.price_min_pp,
     priceMaxPp: row.price_max_pp,
     advanceNoticeDays: row.advance_notice_days,
@@ -277,19 +290,22 @@ function toCandidate(row: CatererProfileRow, attributes: CatererAttributes): Rec
     intro: row.intro,
     imagePath: row.image_path,
     hasPackages: hasPackages(row.packages),
-    serviceAreas: attributes.serviceAreas,
+    serviceAreas,
     cuisines: attributes.cuisines,
     eventTypes: attributes.eventTypes,
     mealTypes: attributes.mealTypes,
   };
 }
 
-function toRecommendationItem(entry: {
-  candidate: RecommendationCandidate;
-  total: number;
-  factors: ScoreFactors;
-  reasons: string[];
-}): RecommendationItem {
+function toRecommendationItem(
+  entry: {
+    candidate: RecommendationCandidate;
+    total: number;
+    factors: ScoreFactors;
+    reasons: string[];
+  },
+  guestCount: number
+): RecommendationItem {
   const { candidate } = entry;
   return {
     catererId: candidate.id,
@@ -304,6 +320,8 @@ function toRecommendationItem(entry: {
     capacityMax: candidate.capacityMax,
     priceMinPp: candidate.priceMinPp,
     priceMaxPp: candidate.priceMaxPp,
+    estimatedMinCost: candidate.priceMinPp ? candidate.priceMinPp * guestCount : null,
+    estimatedMaxCost: candidate.priceMaxPp ? candidate.priceMaxPp * guestCount : null,
     advanceNoticeDays: candidate.advanceNoticeDays,
     imagePath: candidate.imagePath,
     score: Math.round(entry.total),
@@ -345,7 +363,9 @@ export async function getRecommendations(
 
   const outcome = recommend(parsed.data, candidates, new Date());
 
-  let results = outcome.results.map(toRecommendationItem);
+  let results = outcome.results.map((entry) =>
+    toRecommendationItem(entry, parsed.data.guestCount)
+  );
   const minScore = query.minScore;
   if (minScore !== undefined) {
     results = results.filter((item) => item.score >= minScore);

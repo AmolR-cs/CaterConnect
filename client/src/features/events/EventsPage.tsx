@@ -1,7 +1,8 @@
-import { AlertCircle, CalendarPlus, PlusCircle, Trash2 } from 'lucide-react';
+import { AlertCircle, CalendarPlus, Clock, MessageSquare, PlusCircle, Sparkles, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
+import { parseDateOnly } from '@caterconnect/shared';
 import type { EventStatus } from '@caterconnect/shared';
 
 import { Badge } from '../../components/ui/Badge';
@@ -16,14 +17,33 @@ import {
   formatTimestamp,
 } from '../../lib/events';
 import type { EventDto } from '../../lib/events';
+import { fetchEnquiries } from '../../lib/workflow';
+import type { EnquiryListItem } from '../../lib/workflow';
 
-type Outcome = { status: 'loading' } | { status: 'error' } | { status: 'ready'; events: EventDto[] };
+type Outcome =
+  | { status: 'loading' }
+  | { status: 'error' }
+  | { status: 'ready'; events: EventDto[]; enquiries: EnquiryListItem[] };
 
 const STATUS_META: Record<EventStatus, { label: string; tone: 'neutral' | 'primary' | 'accent' }> = {
   DRAFT: { label: 'Draft', tone: 'accent' },
   ACTIVE: { label: 'Submitted', tone: 'primary' },
   ARCHIVED: { label: 'Archived', tone: 'neutral' },
 };
+
+function getEventCountdown(eventDate: string | null): { text: string; isPast: boolean } | null {
+  if (!eventDate) return null;
+  const target = parseDateOnly(eventDate);
+  if (!target) return null;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const diffTime = target.getTime() - today.getTime();
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  if (diffDays < 0) return { text: 'Past event', isPast: true };
+  if (diffDays === 0) return { text: 'Today', isPast: false };
+  if (diffDays === 1) return { text: 'Tomorrow', isPast: false };
+  return { text: `In ${diffDays} days`, isPast: false };
+}
 
 export function EventsPage() {
   const [outcome, setOutcome] = useState<Outcome>({ status: 'loading' });
@@ -35,13 +55,24 @@ export function EventsPage() {
   useEffect(() => {
     const controller = new AbortController();
     setOutcome({ status: 'loading' });
-    fetchEvents(controller.signal)
-      .then((events) => {
-        if (!controller.signal.aborted) setOutcome({ status: 'ready', events });
+
+    Promise.allSettled([
+      fetchEvents(controller.signal),
+      fetchEnquiries(controller.signal),
+    ])
+      .then(([eventsResult, enquiriesResult]) => {
+        if (controller.signal.aborted) return;
+        if (eventsResult.status === 'fulfilled') {
+          const enquiries = enquiriesResult.status === 'fulfilled' ? enquiriesResult.value : [];
+          setOutcome({ status: 'ready', events: eventsResult.value, enquiries });
+        } else {
+          setOutcome({ status: 'error' });
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) setOutcome({ status: 'error' });
       });
+
     return () => controller.abort();
   }, [reloadKey]);
 
@@ -52,7 +83,10 @@ export function EventsPage() {
       await deleteEvent(id);
       setOutcome((current) =>
         current.status === 'ready'
-          ? { status: 'ready', events: current.events.filter((event) => event.id !== id) }
+          ? {
+              ...current,
+              events: current.events.filter((event) => event.id !== id),
+            }
           : current
       );
       setConfirmId(null);
@@ -132,6 +166,7 @@ export function EventsPage() {
                   <EventRow
                     key={event.id}
                     event={event}
+                    enquiries={outcome.enquiries}
                     confirming={confirmId === event.id}
                     deleting={deletingId === event.id}
                     onRequestDelete={() => {
@@ -152,6 +187,7 @@ export function EventsPage() {
 
 function EventRow({
   event,
+  enquiries,
   confirming,
   deleting,
   onRequestDelete,
@@ -159,6 +195,7 @@ function EventRow({
   onConfirmDelete,
 }: {
   event: EventDto;
+  enquiries: EnquiryListItem[];
   confirming: boolean;
   deleting: boolean;
   onRequestDelete: () => void;
@@ -167,12 +204,28 @@ function EventRow({
 }) {
   const meta = STATUS_META[event.status];
   const title = event.eventType ?? 'Untitled event';
+
+  const perPlate =
+    event.maxBudget != null && event.guestCount != null && event.guestCount > 0
+      ? Math.round(event.maxBudget / event.guestCount)
+      : null;
+
   const metaParts = [
     formatEventDate(event.eventDate),
     event.city ?? 'City not set',
     event.guestCount != null ? `${formatNumber(event.guestCount)} guests` : 'Guest count not set',
   ];
-  if (event.maxBudget != null) metaParts.push(`${formatRupees(event.maxBudget)} budget`);
+  if (event.maxBudget != null) {
+    metaParts.push(
+      perPlate != null
+        ? `${formatRupees(event.maxBudget)} (~${formatRupees(perPlate)}/plate)`
+        : `${formatRupees(event.maxBudget)} budget`
+    );
+  }
+
+  const countdown = getEventCountdown(event.eventDate);
+  const eventEnquiries = enquiries.filter((e) => e.event && e.event.id === event.id);
+  const enquiryCount = eventEnquiries.length;
 
   return (
     <li className="card">
@@ -181,25 +234,77 @@ function EventRow({
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="font-display text-lg font-semibold text-ink">{title}</h2>
             <Badge tone={meta.tone}>{meta.label}</Badge>
+            {countdown && (
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] px-2 py-0.5 text-xs font-medium ${
+                  countdown.isPast
+                    ? 'border border-line bg-surface text-ink-muted'
+                    : 'border border-primary/30 bg-primary/10 text-primary'
+                }`}
+              >
+                <Clock size={12} aria-hidden />
+                {countdown.text}
+              </span>
+            )}
           </div>
           <p className="mt-1.5 text-sm text-ink-muted">{metaParts.join(' · ')}</p>
-          <p className="mt-1 text-xs text-ink-muted">Last updated {formatTimestamp(event.updatedAt)}</p>
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            {event.cuisine && (
+              <span className="inline-flex items-center rounded-[var(--radius-sm)] border border-line bg-surface px-2.5 py-0.5 text-xs font-medium text-ink">
+                {event.cuisine}
+              </span>
+            )}
+            {event.mealType && (
+              <span className="inline-flex items-center rounded-[var(--radius-sm)] border border-line bg-surface px-2.5 py-0.5 text-xs font-medium text-ink">
+                {event.mealType}
+              </span>
+            )}
+            {enquiryCount > 0 ? (
+              <Link
+                to="/enquiries"
+                className="inline-flex items-center gap-1.5 rounded-[var(--radius-sm)] border border-secondary/30 bg-secondary/10 px-2.5 py-0.5 text-xs font-medium text-secondary hover:bg-secondary/20 transition-colors"
+                title={`View ${enquiryCount} enquiries for this event`}
+              >
+                <MessageSquare size={12} aria-hidden />
+                {enquiryCount === 1 ? '1 enquiry sent' : `${enquiryCount} enquiries sent`}
+              </Link>
+            ) : event.status === 'ACTIVE' ? (
+              <span className="inline-flex items-center gap-1 text-xs text-ink-faint">
+                No enquiries sent yet
+              </span>
+            ) : null}
+          </div>
+
+          {event.additionalNotes && (
+            <p className="mt-2 text-xs italic text-ink-muted line-clamp-2">
+              &ldquo;{event.additionalNotes}&rdquo;
+            </p>
+          )}
+
+          <p className="mt-2 text-xs text-ink-muted">Last updated {formatTimestamp(event.updatedAt)}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 lg:justify-end">
           {event.status === 'DRAFT' && (
             <Link to={`/events/${event.id}/edit`} className={buttonClasses('primary', 'md')}>
-              Resume
+              Resume draft
             </Link>
           )}
           {event.status === 'ACTIVE' && (
             <>
               <Link to={`/events/${event.id}/results`} className={buttonClasses('primary', 'md')}>
+                <Sparkles size={16} aria-hidden />
                 View matches
               </Link>
               <Link to={`/events/${event.id}/edit`} className={buttonClasses('secondary', 'md')}>
                 Revise
               </Link>
+              {enquiryCount > 0 && (
+                <Link to="/enquiries" className={buttonClasses('ghost', 'md')}>
+                  Enquiries ({enquiryCount})
+                </Link>
+              )}
             </>
           )}
           {!confirming && (

@@ -6,6 +6,14 @@ import { ApiError } from '../../lib/api';
 import { stripDemo } from '../../lib/format';
 import { addNegotiationNote, type NegotiationNoteDto } from '../../lib/workflow';
 
+const QUICK_STARTERS = [
+  'Confirm date availability',
+  'Suggest menu tasting',
+  'Request venue details',
+  'Discuss dietary requirements',
+  'Ask about service timeline',
+];
+
 interface NegotiationThreadProps {
   enquiryId: number;
   notes: NegotiationNoteDto[];
@@ -142,6 +150,27 @@ export function NegotiationThread({
               }}
             >
               {errorMessage}
+            </div>
+          )}
+
+          {/* Quick conversation starters */}
+          {notes.length === 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {QUICK_STARTERS.map((starter) => (
+                <button
+                  key={starter}
+                  type="button"
+                  onClick={() => setBody(starter)}
+                  className="rounded-full px-2.5 py-1 text-[11px] font-medium border transition-colors"
+                  style={{
+                    backgroundColor: 'rgba(214,173,101,0.08)',
+                    color: 'var(--color-primary)',
+                    borderColor: 'rgba(214,173,101,0.25)',
+                  }}
+                >
+                  {starter}
+                </button>
+              ))}
             </div>
           )}
 

@@ -26,6 +26,9 @@ export function StepFields({ step, values, errors, onChange, dateBounds }: StepF
   if (step === 0) {
     return (
       <>
+        <p className="text-xs text-ink-muted">
+          Step 1 of 4: Setting your event type and date helps caterers verify their calendar availability.
+        </p>
         <SelectField
           id="wizard-event-type"
           label="Event type"
@@ -54,6 +57,9 @@ export function StepFields({ step, values, errors, onChange, dateBounds }: StepF
   if (step === 1) {
     return (
       <>
+        <p className="text-xs text-ink-muted">
+          Step 2 of 4: Caterers have minimum and maximum guest capacities to ensure top food and service quality.
+        </p>
         <SelectField
           id="wizard-city"
           label="Event city"
@@ -85,6 +91,9 @@ export function StepFields({ step, values, errors, onChange, dateBounds }: StepF
   if (step === 2) {
     return (
       <>
+        <p className="text-xs text-ink-muted">
+          Step 3 of 4: Choose the cuisine and dietary preference you want prepared for your guests.
+        </p>
         <SelectField
           id="wizard-cuisine"
           label="Cuisine"
@@ -109,8 +118,64 @@ export function StepFields({ step, values, errors, onChange, dateBounds }: StepF
     );
   }
 
+  const parsedGuests = parseWholeNumber(values.guestCount);
+  const parsedBudget = parseWholeNumber(values.maxBudget);
+  const perPlate =
+    parsedBudget !== null && parsedGuests !== null && parsedGuests > 0
+      ? Math.round(parsedBudget / parsedGuests)
+      : null;
+
+  const BUDGET_PRESETS = [
+    { label: 'Budget', perPlate: 350 },
+    { label: 'Standard', perPlate: 550 },
+    { label: 'Premium', perPlate: 850 },
+    { label: 'Luxury', perPlate: 1200 },
+  ];
+
   return (
     <>
+      <p className="text-xs text-ink-muted">
+        Step 4 of 4: Set your catering budget and any special venue or timing notes.
+      </p>
+
+      {parsedGuests !== null && parsedGuests >= EVENT_CONSTRAINTS.minGuests && (
+        <div className="rounded-[var(--radius-sm)] border border-line bg-surface p-3.5">
+          <p className="text-xs font-medium text-ink-muted">
+            Quick estimate presets for {formatNumber(parsedGuests)} guests:
+          </p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {BUDGET_PRESETS.map((preset) => {
+              const totalForPreset = preset.perPlate * parsedGuests;
+              const isSelected = parsedBudget === totalForPreset;
+              return (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => onChange('maxBudget', String(totalForPreset))}
+                  className="rounded-full border px-3 py-1 text-xs font-medium transition-colors"
+                  style={
+                    isSelected
+                      ? {
+                          borderColor: 'var(--color-primary)',
+                          backgroundColor: 'rgba(214,173,101,0.15)',
+                          color: 'var(--color-primary)',
+                          fontWeight: 600,
+                        }
+                      : {
+                          borderColor: 'var(--color-line)',
+                          backgroundColor: 'var(--color-surface-raised)',
+                          color: 'var(--color-ink)',
+                        }
+                  }
+                >
+                  {preset.label} (~{formatRupees(preset.perPlate)}/plate &rarr; {formatRupees(totalForPreset)})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       <TextField
         id="wizard-max-budget"
         label="Maximum budget"
@@ -123,6 +188,28 @@ export function StepFields({ step, values, errors, onChange, dateBounds }: StepF
         error={errors.maxBudget}
         hint="Total budget for catering, in rupees. We check how well it fits each caterer's per-plate pricing."
       />
+
+      {perPlate !== null && (
+        <div className="rounded-[var(--radius-sm)] border border-primary/20 bg-primary/5 p-3 text-sm">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-medium uppercase tracking-wide text-ink-muted">
+              Estimated per-plate budget
+            </span>
+            <span className="font-semibold text-primary">
+              ~{formatRupees(perPlate)} / plate
+            </span>
+          </div>
+          <p className="mt-1 text-xs text-ink-muted">
+            {formatRupees(parsedBudget!)} total across {formatNumber(parsedGuests!)} guests.
+          </p>
+          {perPlate < 150 && (
+            <p className="mt-1.5 text-xs text-accent">
+              Tip: Most caterers require at least ₹150–₹250 per plate. A higher budget will match more options.
+            </p>
+          )}
+        </div>
+      )}
+
       <TextAreaField
         id="wizard-notes"
         label="Additional notes"
@@ -200,6 +287,27 @@ interface ReviewSummaryProps {
 }
 
 export function ReviewSummary({ values, onEditStep }: ReviewSummaryProps) {
+  const parsedGuests = parseWholeNumber(values.guestCount);
+  const parsedBudget = parseWholeNumber(values.maxBudget);
+  const perPlate =
+    parsedBudget !== null && parsedGuests !== null && parsedGuests > 0
+      ? Math.round(parsedBudget / parsedGuests)
+      : null;
+
+  const budgetRows: SummaryRow[] = [
+    { label: 'Maximum budget', value: displayBudget(values.maxBudget) },
+  ];
+  if (perPlate !== null) {
+    budgetRows.push({
+      label: 'Estimated per plate',
+      value: `~${formatRupees(perPlate)} / plate`,
+    });
+  }
+  budgetRows.push({
+    label: 'Additional notes',
+    value: values.additionalNotes.trim() || 'None',
+  });
+
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-ink-muted">
@@ -239,10 +347,7 @@ export function ReviewSummary({ values, onEditStep }: ReviewSummaryProps) {
         title="Budget & notes"
         step={3}
         onEditStep={onEditStep}
-        rows={[
-          { label: 'Maximum budget', value: displayBudget(values.maxBudget) },
-          { label: 'Additional notes', value: values.additionalNotes.trim() || 'None' },
-        ]}
+        rows={budgetRows}
       />
     </div>
   );

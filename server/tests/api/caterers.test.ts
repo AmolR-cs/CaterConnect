@@ -83,9 +83,10 @@ async function loginAs(email: string): Promise<string> {
 async function createApprovedCaterer(
   email: string,
   businessName: string,
-  attributes: CatererAttributesFixture = DEFAULT_ATTRIBUTES
+  attributes: CatererAttributesFixture = DEFAULT_ATTRIBUTES,
+  baseCity = 'Mumbai'
 ): Promise<number> {
-  await register({ ...CATERER_REGISTRATION, email, businessName });
+  await register({ ...CATERER_REGISTRATION, email, businessName, baseCity });
   const id = await userIdFor(email);
 
   await pool.query<ResultSetHeader>(
@@ -169,12 +170,17 @@ describe('GET /api/caterers', () => {
 
   it('filters by service area, cuisine, and event type', async () => {
     await createApprovedCaterer('mumbai@example.com', 'Mumbai Caterers');
-    await createApprovedCaterer('pune@example.com', 'Pune Caterers', {
-      areas: ['Pune', 'Nashik'],
-      cuisines: ['Gujarati'],
-      eventTypes: ['Housewarming'],
-      mealTypes: ['Jain'],
-    });
+    await createApprovedCaterer(
+      'pune@example.com',
+      'Pune Caterers',
+      {
+        areas: ['Pune', 'Nashik'],
+        cuisines: ['Gujarati'],
+        eventTypes: ['Housewarming'],
+        mealTypes: ['Jain'],
+      },
+      'Pune'
+    );
 
     const byCity = await request(app).get('/api/caterers').query({ city: 'Mumbai' });
     expect(byCity.body.data.items.map((c: { businessName: string }) => c.businessName)).toEqual([
@@ -431,5 +437,183 @@ describe('PUT /api/caterers/profile', () => {
     expect(invertedPrice.status).toBe(400);
     const priceFields = invertedPrice.body.error.details.fieldErrors as Record<string, string[]>;
     expect(priceFields.priceMaxPp).toBeDefined();
+  });
+});
+
+describe('Phase 8A: Caterer Onboarding, Incomplete States & Moderation Lifecycle', () => {
+  it('initializes newly registered caterers with null capacity and honest profile checklist', async () => {
+    const email = 'new-chef@example.com';
+    const cookie = await register({
+      ...CATERER_REGISTRATION,
+      email,
+      businessName: 'New Chef Catering',
+      baseCity: 'Nashik',
+    });
+
+    const res = await request(app).get('/api/caterers/profile').set('Cookie', cookie);
+    expect(res.status).toBe(200);
+    expect(res.body.data.businessName).toBe('New Chef Catering');
+    expect(res.body.data.baseCity).toBe('Nashik');
+    expect(res.body.data.capacityMin).toBeNull();
+    expect(res.body.data.capacityMax).toBeNull();
+    expect(res.body.data.moderationStatus).toBe('PENDING_REVIEW');
+    expect(res.body.data.profileCompletion).toBeLessThan(100);
+
+    const checklist = res.body.data.profileChecklist;
+    expect(Array.isArray(checklist)).toBe(true);
+    expect(checklist).toHaveLength(9);
+
+    const tagline = checklist.find((item: { key: string }) => item.key === 'tagline');
+    const capacity = checklist.find((item: { key: string }) => item.key === 'capacity');
+    const pricing = checklist.find((item: { key: string }) => item.key === 'pricing');
+    const packages = checklist.find((item: { key: string }) => item.key === 'packages');
+
+    expect(tagline?.completed).toBe(false);
+    expect(capacity?.completed).toBe(false);
+    expect(pricing?.completed).toBe(false);
+    expect(packages?.completed).toBe(false);
+  });
+
+  it('makes approved caterers discoverable by their base city even without explicit service areas', async () => {
+    const email = 'nashik-direct@example.com';
+    await register({
+      ...CATERER_REGISTRATION,
+      email,
+      businessName: 'Nashik Direct Caterers',
+      baseCity: 'Nashik',
+    });
+    const id = await userIdFor(email);
+
+    // Approve the caterer with no entries in caterer_service_areas
+    await pool.query(
+      `UPDATE caterer_profiles
+          SET moderation_status = 'APPROVED',
+              tagline = 'Fresh local food',
+              intro = 'Direct from farm to feast.',
+              price_min_pp = 350,
+              price_max_pp = 750,
+              capacity_min = 50,
+              capacity_max = 500
+        WHERE user_id = ?`,
+      [id]
+    );
+
+    const searchRes = await request(app).get('/api/caterers').query({ city: 'Nashik' });
+    expect(searchRes.status).toBe(200);
+    const names = searchRes.body.data.items.map((c: { businessName: string }) => c.businessName);
+    expect(names).toContain('Nashik Direct Caterers');
+  });
+
+  describe('Image upload and management (POST & DELETE /api/caterers/profile/image)', () => {
+    const VALID_PNG_BASE64 =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+
+    it('requires caterer authentication', async () => {
+      const res = await request(app)
+        .post('/api/caterers/profile/image')
+        .send({ image: VALID_PNG_BASE64 });
+      expect(res.status).toBe(401);
+
+      const custCookie = await register(CUSTOMER_REGISTRATION);
+      const custRes = await request(app)
+        .post('/api/caterers/profile/image')
+        .set('Cookie', custCookie)
+        .send({ image: VALID_PNG_BASE64 });
+      expect(custRes.status).toBe(403);
+    });
+
+    it('uploads valid image, persists to profile, and supports deletion', async () => {
+      const email = 'photochef@example.com';
+      const cookie = await register({
+        ...CATERER_REGISTRATION,
+        email,
+        businessName: 'Photo Chef Catering',
+      });
+
+      // 1. Upload valid PNG
+      const uploadRes = await request(app)
+        .post('/api/caterers/profile/image')
+        .set('Cookie', cookie)
+        .send({ image: VALID_PNG_BASE64 });
+
+      expect(uploadRes.status).toBe(201);
+      expect(uploadRes.body.data.imagePath).toMatch(/^\/uploads\/caterers\/caterer-\d+-\d+-[a-f0-9]+\.png$/);
+
+      // Verify profile reflection
+      const profileRes = await request(app).get('/api/caterers/profile').set('Cookie', cookie);
+      expect(profileRes.body.data.imagePath).toBe(uploadRes.body.data.imagePath);
+
+      // 2. Delete the image
+      const deleteRes = await request(app)
+        .delete('/api/caterers/profile/image')
+        .set('Cookie', cookie);
+      expect(deleteRes.status).toBe(200);
+      expect(deleteRes.body.data.ok).toBe(true);
+
+      // Verify deletion in profile
+      const afterDeleteRes = await request(app).get('/api/caterers/profile').set('Cookie', cookie);
+      expect(afterDeleteRes.body.data.imagePath).toBeNull();
+    });
+
+    it('rejects invalid or non-image payloads with 400', async () => {
+      const email = 'securitytest@example.com';
+      const cookie = await register({
+        ...CATERER_REGISTRATION,
+        email,
+        businessName: 'Security Test Catering',
+      });
+
+      // Disguised script in base64
+      const invalidData = 'data:image/png;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==';
+      const res = await request(app)
+        .post('/api/caterers/profile/image')
+        .set('Cookie', cookie)
+        .send({ image: invalidData });
+
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_ERROR');
+    });
+  });
+
+  describe('Suspension reason & resubmission workflow (POST /api/caterers/profile/resubmit)', () => {
+    it('surfaces moderation reason when suspended and transitions back to PENDING_REVIEW on resubmit', async () => {
+      const email = 'resubmit-chef@example.com';
+      const cookie = await register({
+        ...CATERER_REGISTRATION,
+        email,
+        businessName: 'Resubmit Chef Catering',
+      });
+      const id = await userIdFor(email);
+
+      // Suspend with audit history
+      await pool.query(
+        `UPDATE caterer_profiles SET moderation_status = 'SUSPENDED' WHERE user_id = ?`,
+        [id]
+      );
+      await pool.query(
+        `INSERT INTO status_history (entity_type, entity_id, from_status, to_status, actor_id, reason)
+         VALUES ('CATERER_PROFILE', ?, 'PENDING_REVIEW', 'SUSPENDED', ?, 'Missing food safety certification')`,
+        [id, id]
+      );
+
+      // Verify profile shows suspension and reason
+      const suspendedRes = await request(app).get('/api/caterers/profile').set('Cookie', cookie);
+      expect(suspendedRes.status).toBe(200);
+      expect(suspendedRes.body.data.moderationStatus).toBe('SUSPENDED');
+      expect(suspendedRes.body.data.moderationReason).toBe('Missing food safety certification');
+
+      // Resubmit profile
+      const resubmitRes = await request(app)
+        .post('/api/caterers/profile/resubmit')
+        .set('Cookie', cookie);
+      expect(resubmitRes.status).toBe(200);
+      expect(resubmitRes.body.data.moderationStatus).toBe('PENDING_REVIEW');
+
+      // Subsequent resubmit attempt returns 409 Conflict
+      const secondResubmit = await request(app)
+        .post('/api/caterers/profile/resubmit')
+        .set('Cookie', cookie);
+      expect(secondResubmit.status).toBe(409);
+    });
   });
 });

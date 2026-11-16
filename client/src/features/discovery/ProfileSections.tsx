@@ -15,7 +15,10 @@ export function ProfileFacts({ caterer }: { caterer: CatererDetail }) {
     {
       icon: Users,
       label: 'Capacity',
-      value: `${caterer.capacityMin}–${caterer.capacityMax} guests`,
+      value:
+        caterer.capacityMin != null && caterer.capacityMax != null
+          ? `${caterer.capacityMin}–${caterer.capacityMax} guests`
+          : NOT_LISTED,
     },
     {
       icon: UtensilsCrossed,

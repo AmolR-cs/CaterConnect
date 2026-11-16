@@ -4,7 +4,9 @@ import { Link, NavLink } from 'react-router-dom';
 
 import { BrandMark } from './BrandMark';
 import { NotificationBell } from './NotificationBell';
+import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 import { useAuth } from '../../lib/auth';
+import { useWorkspace } from '../../lib/workspace';
 import { stripDemo } from '../../lib/format';
 
 const NAV_LINKS = [
@@ -21,6 +23,7 @@ const navLinkClass = ({ isActive }: { isActive: boolean }) =>
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { user, status, signOut } = useAuth();
+  const { activeWorkspace } = useWorkspace();
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -48,16 +51,22 @@ export function Header() {
               {link.label}
             </NavLink>
           ))}
-          {user && (
+          {user?.role === 'CUSTOMER' && (
             <NavLink to="/dashboard" className={navLinkClass}>
               Dashboard
             </NavLink>
           )}
-          {user?.role === 'CUSTOMER' && (
-            <NavLink to="/events" className={navLinkClass}>
-              My Events
+          {activeWorkspace === 'caterer' && user?.role === 'CATERER' && (
+            <NavLink to="/dashboard" className={navLinkClass}>
+              Business
             </NavLink>
           )}
+          {(activeWorkspace === 'customer' || user?.role === 'CUSTOMER') &&
+            (user?.role === 'CUSTOMER' || user?.role === 'CATERER') && (
+              <NavLink to="/events" className={navLinkClass}>
+                My Events
+              </NavLink>
+            )}
           {user && (user.role === 'CUSTOMER' || user.role === 'CATERER') && (
             <>
               <NavLink to="/enquiries" className={navLinkClass}>
@@ -69,9 +78,14 @@ export function Header() {
             </>
           )}
           {user?.role === 'ADMIN' && (
-            <NavLink to="/admin" className={navLinkClass}>
-              Moderation
-            </NavLink>
+            <>
+              <NavLink to="/dashboard" className={navLinkClass}>
+                Dashboard
+              </NavLink>
+              <NavLink to="/admin" className={navLinkClass}>
+                Moderation
+              </NavLink>
+            </>
           )}
         </nav>
 
@@ -87,6 +101,7 @@ export function Header() {
                 {stripDemo(user.fullName)}
               </span>
               <NotificationBell />
+              <WorkspaceSwitcher />
               <button
                 type="button"
                 onClick={() => void signOut()}
@@ -187,7 +202,7 @@ export function Header() {
                 </Link>
               </li>
             ))}
-            {user && (
+            {user?.role === 'CUSTOMER' && (
               <li>
                 <Link
                   to="/dashboard"
@@ -199,18 +214,31 @@ export function Header() {
                 </Link>
               </li>
             )}
-            {user?.role === 'CUSTOMER' && (
+            {activeWorkspace === 'caterer' && user?.role === 'CATERER' && (
               <li>
                 <Link
-                  to="/events"
+                  to="/dashboard"
                   className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium"
                   style={{ color: 'var(--color-ink)' }}
                   onClick={closeMenu}
                 >
-                  My Events
+                  Business
                 </Link>
               </li>
             )}
+            {(activeWorkspace === 'customer' || user?.role === 'CUSTOMER') &&
+              (user?.role === 'CUSTOMER' || user?.role === 'CATERER') && (
+                <li>
+                  <Link
+                    to="/events"
+                    className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium"
+                    style={{ color: 'var(--color-ink)' }}
+                    onClick={closeMenu}
+                  >
+                    My Events
+                  </Link>
+                </li>
+              )}
             {user && (user.role === 'CUSTOMER' || user.role === 'CATERER') && (
               <>
                 <li>
@@ -236,16 +264,28 @@ export function Header() {
               </>
             )}
             {user?.role === 'ADMIN' && (
-              <li>
-                <Link
-                  to="/admin"
-                  className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium"
-                  style={{ color: 'var(--color-ink)' }}
-                  onClick={closeMenu}
-                >
-                  Moderation
-                </Link>
-              </li>
+              <>
+                <li>
+                  <Link
+                    to="/dashboard"
+                    className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium"
+                    style={{ color: 'var(--color-ink)' }}
+                    onClick={closeMenu}
+                  >
+                    Dashboard
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/admin"
+                    className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-base font-medium"
+                    style={{ color: 'var(--color-ink)' }}
+                    onClick={closeMenu}
+                  >
+                    Moderation
+                  </Link>
+                </li>
+              </>
             )}
           </ul>
 
@@ -261,13 +301,14 @@ export function Header() {
                 >
                   {stripDemo(user.fullName)}
                 </span>
+                <WorkspaceSwitcher className="w-full" />
                 <button
                   type="button"
                   onClick={() => {
                     closeMenu();
                     void signOut();
                   }}
-                  className="flex min-h-11 items-center rounded-[var(--radius-sm)] border px-3 text-base font-semibold transition-colors"
+                  className="flex min-h-11 items-center justify-center rounded-[var(--radius-sm)] border px-3 text-base font-semibold transition-colors"
                   style={{
                     borderColor: 'var(--color-line)',
                     color: 'var(--color-ink)',

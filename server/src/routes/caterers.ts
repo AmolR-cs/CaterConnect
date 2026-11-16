@@ -7,6 +7,7 @@ import { requireAuth, requireRole } from '../middleware/auth.js';
 import { asyncHandler, validationError } from '../middleware/errors.js';
 import { validateBody, validateQuery } from '../middleware/validate.js';
 import * as catererService from '../services/catererService.js';
+import { uploadCatererImage, removeCatererImage } from '../services/imageUploadService.js';
 
 function parseIdParam(): RequestHandler {
   return (req, _res, next) => {
@@ -44,6 +45,44 @@ caterersRouter.put(
       req.user!.id,
       req.body as CatererProfileInput
     );
+    res.json({ data: profile });
+  })
+);
+
+/** POST /api/caterers/profile/image — upload cover image */
+caterersRouter.post(
+  '/profile/image',
+  requireAuth,
+  requireRole('CATERER'),
+  asyncHandler(async (req, res) => {
+    const rawImage = req.body?.image;
+    if (typeof rawImage !== 'string' || rawImage.trim() === '') {
+      throw validationError({ image: ['Image payload is required.'] });
+    }
+    const imagePath = await uploadCatererImage(req.user!.id, rawImage);
+    res.status(201).json({ data: { imagePath } });
+  })
+);
+
+/** DELETE /api/caterers/profile/image — remove cover image */
+caterersRouter.delete(
+  '/profile/image',
+  requireAuth,
+  requireRole('CATERER'),
+  asyncHandler(async (req, res) => {
+    const profile = await catererService.getOwnProfile(req.user!.id);
+    await removeCatererImage(req.user!.id, profile.imagePath);
+    res.json({ data: { ok: true } });
+  })
+);
+
+/** POST /api/caterers/profile/resubmit — resubmit for moderation review */
+caterersRouter.post(
+  '/profile/resubmit',
+  requireAuth,
+  requireRole('CATERER'),
+  asyncHandler(async (req, res) => {
+    const profile = await catererService.resubmitOwnProfile(req.user!.id);
     res.json({ data: profile });
   })
 );

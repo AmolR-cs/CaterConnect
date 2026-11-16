@@ -17,6 +17,7 @@ import { EnquiriesListPage } from './features/workflow/EnquiriesListPage';
 import { EnquiryDetailPage } from './features/workflow/EnquiryDetailPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { AdminDashboard } from './features/admin/AdminDashboard';
+import { BusinessProfileEditor } from './features/caterer/BusinessProfileEditor';
 
 function Layout() {
   return (
@@ -42,7 +43,7 @@ export function AppRoutes() {
         <Route
           path="/events"
           element={
-            <RequireRole role="CUSTOMER">
+            <RequireRole role={['CUSTOMER', 'CATERER']}>
               <EventsPage />
             </RequireRole>
           }
@@ -50,7 +51,7 @@ export function AppRoutes() {
         <Route
           path="/events/new"
           element={
-            <RequireRole role="CUSTOMER">
+            <RequireRole role={['CUSTOMER', 'CATERER']}>
               <WizardPage />
             </RequireRole>
           }
@@ -58,7 +59,7 @@ export function AppRoutes() {
         <Route
           path="/events/:id/edit"
           element={
-            <RequireRole role="CUSTOMER">
+            <RequireRole role={['CUSTOMER', 'CATERER']}>
               <WizardPage />
             </RequireRole>
           }
@@ -66,7 +67,7 @@ export function AppRoutes() {
         <Route
           path="/events/:id/results"
           element={
-            <RequireRole role="CUSTOMER">
+            <RequireRole role={['CUSTOMER', 'CATERER']}>
               <ResultsPage />
             </RequireRole>
           }
@@ -100,6 +101,14 @@ export function AppRoutes() {
           element={
             <RequireRole role={['CUSTOMER', 'CATERER', 'ADMIN']}>
               <DashboardPage />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/caterer/profile"
+          element={
+            <RequireRole role="CATERER">
+              <BusinessProfileEditor />
             </RequireRole>
           }
         />

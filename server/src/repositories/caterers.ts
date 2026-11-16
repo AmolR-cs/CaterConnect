@@ -10,8 +10,8 @@ export interface CatererProfileRow extends RowDataPacket {
   intro: string | null;
   image_path: string | null;
   base_city: string;
-  capacity_min: number;
-  capacity_max: number;
+  capacity_min: number | null;
+  capacity_max: number | null;
   price_min_pp: number | null;
   price_max_pp: number | null;
   advance_notice_days: number | null;
@@ -48,8 +48,8 @@ function listWhere(filters: Omit<CatererListFilters, 'limit' | 'offset'>): { sql
   const params: unknown[] = [];
 
   if (filters.city) {
-    conditions.push('EXISTS (SELECT 1 FROM caterer_service_areas sa WHERE sa.caterer_id = cp.user_id AND sa.city = ?)');
-    params.push(filters.city);
+    conditions.push('(cp.base_city = ? OR EXISTS (SELECT 1 FROM caterer_service_areas sa WHERE sa.caterer_id = cp.user_id AND sa.city = ?))');
+    params.push(filters.city, filters.city);
   }
   if (filters.cuisine) {
     conditions.push('EXISTS (SELECT 1 FROM caterer_cuisines cc WHERE cc.caterer_id = cp.user_id AND cc.cuisine = ?)');
@@ -194,13 +194,18 @@ export interface UpdateCatererProfileData {
   businessName: string;
   tagline: string | null;
   intro: string | null;
+  imagePath?: string | null;
   baseCity: string;
-  capacityMin: number;
-  capacityMax: number;
+  capacityMin: number | null;
+  capacityMax: number | null;
   priceMinPp: number | null;
   priceMaxPp: number | null;
   advanceNoticeDays: number | null;
   packages: unknown;
+}
+
+export async function updateCatererImagePath(userId: number, imagePath: string | null): Promise<void> {
+  await pool.query('UPDATE caterer_profiles SET image_path = ? WHERE user_id = ?', [imagePath, userId]);
 }
 
 function replaceJunction(
@@ -230,25 +235,31 @@ export async function updateCatererProfileWithAttributes(
   attributes: CatererAttributes,
   connection: PoolConnection
 ): Promise<void> {
+  const hasImage = data.imagePath !== undefined;
+  const params: unknown[] = [
+    data.businessName,
+    data.tagline,
+    data.intro,
+    data.baseCity,
+    data.capacityMin,
+    data.capacityMax,
+    data.priceMinPp,
+    data.priceMaxPp,
+    data.advanceNoticeDays,
+    data.packages == null ? null : JSON.stringify(data.packages),
+  ];
+  if (hasImage) {
+    params.push(data.imagePath);
+  }
+  params.push(userId);
+
   await connection.query(
     `UPDATE caterer_profiles
         SET business_name = ?, tagline = ?, intro = ?, base_city = ?,
             capacity_min = ?, capacity_max = ?, price_min_pp = ?, price_max_pp = ?,
-            advance_notice_days = ?, packages = ?
+            advance_notice_days = ?, packages = ?${hasImage ? ', image_path = ?' : ''}
       WHERE user_id = ?`,
-    [
-      data.businessName,
-      data.tagline,
-      data.intro,
-      data.baseCity,
-      data.capacityMin,
-      data.capacityMax,
-      data.priceMinPp,
-      data.priceMaxPp,
-      data.advanceNoticeDays,
-      data.packages == null ? null : JSON.stringify(data.packages),
-      userId,
-    ]
+    params
   );
 
   await replaceJunction(connection, 'caterer_service_areas', 'city', userId, attributes.serviceAreas);
