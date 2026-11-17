@@ -1,5 +1,5 @@
 import { MapPin, Users, UtensilsCrossed } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Badge } from '../../components/ui/Badge';
@@ -10,6 +10,11 @@ const MAX_CUISINE_BADGES = 3;
 
 export function CatererCard({ caterer }: { caterer: CatererSummary }) {
   const [imageFailed, setImageFailed] = useState(false);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [caterer.imagePath]);
+
   const showImage = caterer.imagePath != null && !imageFailed;
   const visibleCuisines = caterer.cuisines.slice(0, MAX_CUISINE_BADGES);
   const extraCuisines = caterer.cuisines.length - visibleCuisines.length;

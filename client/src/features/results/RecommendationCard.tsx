@@ -1,5 +1,5 @@
 import { UtensilsCrossed } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Badge } from '../../components/ui/Badge';
@@ -32,6 +32,11 @@ export function RecommendationCard({
   onSendEnquiry,
 }: RecommendationCardProps) {
   const [imageFailed, setImageFailed] = useState(false);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [item.imagePath]);
+
   const showImage = item.imagePath != null && !imageFailed;
   const visibleCuisines = item.cuisines.slice(0, MAX_CUISINE_BADGES);
   const extraCuisines = item.cuisines.length - visibleCuisines.length;

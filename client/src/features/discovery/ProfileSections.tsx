@@ -216,35 +216,50 @@ export function ProfileCta({
 
 /** Header identity block: name, tagline, home city and cuisines. */
 export function ProfileHeader({ caterer }: { caterer: CatererDetail }) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const showImage = caterer.imagePath != null && !imageFailed;
+
   return (
     <header
-      className="mt-4 rounded-[var(--radius-lg)] p-6 shadow-card sm:p-8"
+      className="mt-4 overflow-hidden rounded-[var(--radius-lg)] shadow-card"
       style={{
         backgroundColor: 'var(--color-surface-raised)',
         border: '1px solid var(--color-line)',
       }}
     >
-      <p className="eyebrow">Caterer profile</p>
-      <h1 className="heading-display mt-2 text-3xl sm:text-4xl">{stripDemo(caterer.businessName)}</h1>
-      {caterer.tagline && (
-        <p className="mt-2 text-lg" style={{ color: 'var(--color-ink-muted)' }}>
-          {caterer.tagline}
-        </p>
+      {showImage && (
+        <div className="relative h-56 sm:h-72 w-full overflow-hidden bg-surface">
+          <img
+            src={caterer.imagePath ?? ''}
+            alt={caterer.businessName}
+            className="h-full w-full object-cover"
+            onError={() => setImageFailed(true)}
+          />
+        </div>
       )}
+      <div className="p-6 sm:p-8">
+        <p className="eyebrow">Caterer profile</p>
+        <h1 className="heading-display mt-2 text-3xl sm:text-4xl">{stripDemo(caterer.businessName)}</h1>
+        {caterer.tagline && (
+          <p className="mt-2 text-lg" style={{ color: 'var(--color-ink-muted)' }}>
+            {caterer.tagline}
+          </p>
+        )}
 
-      <ul className="mt-4 flex flex-wrap gap-1.5">
-        <li>
-          <Badge tone="primary">
-            <MapPin size={12} strokeWidth={1.75} aria-hidden className="mr-1" />
-            {caterer.baseCity}
-          </Badge>
-        </li>
-        {caterer.cuisines.map((cuisine) => (
-          <li key={cuisine}>
-            <Badge>{cuisine}</Badge>
+        <ul className="mt-4 flex flex-wrap gap-1.5">
+          <li>
+            <Badge tone="primary">
+              <MapPin size={12} strokeWidth={1.75} aria-hidden className="mr-1" />
+              {caterer.baseCity}
+            </Badge>
           </li>
-        ))}
-      </ul>
+          {caterer.cuisines.map((cuisine) => (
+            <li key={cuisine}>
+              <Badge>{cuisine}</Badge>
+            </li>
+          ))}
+        </ul>
+      </div>
     </header>
   );
 }
